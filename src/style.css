@@ -1,0 +1,119 @@
+/* Ryan's Legacy — original HUD: deep-sea glass panels, warm gold accent.
+   No backdrop-blur anywhere (phone GPU); gradients + shadows only. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b1c2c;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* Subtle cinematic vignette over the 3D view, under HUD and menus. */
+body::after{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse 118% 104% at 50% 46%,transparent 62%,rgba(4,14,24,.34) 100%)}
+.hidden{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud button{pointer-events:auto}
+
+/* --- minimap + objective --- */
+#minimap{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));
+  width:176px;height:132px;border-radius:14px;border:1.5px solid rgba(220,238,250,.75);
+  background:#123c5c;box-shadow:0 4px 18px rgba(2,10,18,.55),inset 0 0 0 1px rgba(4,16,28,.6)}
+#cafe-dist{position:absolute;top:calc(148px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));
+  font-size:12.5px;font-weight:700;letter-spacing:.3px;color:#ffd97a;
+  background:linear-gradient(180deg,rgba(10,32,52,.82),rgba(6,20,34,.82));
+  border:1px solid rgba(232,182,76,.45);border-radius:999px;padding:4px 11px;
+  box-shadow:0 3px 10px rgba(2,10,18,.45);font-variant-numeric:tabular-nums}
+#cafe-dist:empty{display:none}
+
+/* --- top right --- */
+#stats{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(64px + env(safe-area-inset-right));
+  font-size:11.5px;font-weight:600;letter-spacing:.4px;color:#cfe4f2;font-variant-numeric:tabular-nums;
+  background:rgba(6,20,34,.62);border:1px solid rgba(190,220,240,.22);padding:5px 10px;border-radius:999px}
+#pause-btn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));
+  width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(220,238,250,.7);
+  background:linear-gradient(180deg,rgba(16,44,70,.78),rgba(7,22,38,.78));color:#eaf4fb;font-size:13px;
+  box-shadow:0 4px 14px rgba(2,10,18,.5)}
+
+/* --- prompt / speedometer --- */
+#prompt{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  max-width:42vw;text-align:center;font-size:clamp(13.5px,2.4vw,18px);font-weight:700;letter-spacing:.2px;
+  color:#f4f9fc;background:linear-gradient(180deg,rgba(11,34,55,.88),rgba(6,19,32,.88));
+  padding:9px 18px;border-radius:999px;border:1px solid rgba(232,182,76,.65);
+  box-shadow:0 5px 18px rgba(2,10,18,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prompt:empty{display:none}
+#speedo{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(156px + env(safe-area-inset-bottom));
+  min-width:92px;text-align:center;border-radius:16px;padding:7px 14px 8px;
+  background:linear-gradient(180deg,rgba(11,34,55,.85),rgba(6,19,32,.85));
+  border:1px solid rgba(190,220,240,.35);box-shadow:0 5px 18px rgba(2,10,18,.5)}
+#speedo-num{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:#fff;
+  text-shadow:0 0 14px rgba(120,200,240,.45)}
+#speedo small{display:block;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:3px;color:#e8b64c}
+
+/* --- touch controls --- */
+button{font-family:inherit;cursor:pointer;touch-action:none}
+button.on{filter:brightness(1.6);transform:scale(.96)}
+.round{border-radius:50%;border:1.5px solid rgba(220,238,250,.72);color:#f2f8fc;font-weight:800;letter-spacing:.6px;
+  background:radial-gradient(circle at 50% 32%,rgba(38,78,112,.72),rgba(8,26,44,.78) 72%);
+  box-shadow:0 5px 16px rgba(2,10,18,.5),inset 0 1px 0 rgba(255,255,255,.28);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#foot-buttons{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:12px}
+.round.big{width:96px;height:96px;font-size:15px;padding:4px;color:#fff3d6;border:2px solid #e8b64c;
+  background:radial-gradient(circle at 50% 30%,rgba(214,158,52,.88),rgba(122,82,14,.9) 74%);
+  box-shadow:0 6px 20px rgba(2,10,18,.55),0 0 0 4px rgba(232,182,76,.14),inset 0 1px 0 rgba(255,240,200,.55)}
+.round.small{width:68px;height:68px;font-size:12.5px}
+#btn-dodge{margin-bottom:44px}
+#joy{position:absolute;width:128px;height:128px;border-radius:50%;border:1.5px solid rgba(220,238,250,.55);
+  background:radial-gradient(circle,rgba(255,255,255,.05) 40%,rgba(10,32,52,.35) 100%);
+  box-shadow:inset 0 0 0 6px rgba(255,255,255,.05);transform:translate(-50%,-50%);pointer-events:none}
+#joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 50% 32%,rgba(240,249,255,.92),rgba(150,185,210,.85) 75%);
+  box-shadow:0 4px 12px rgba(2,10,18,.5);transform:translate(-50%,-50%)}
+#car-buttons{position:absolute;inset:0;pointer-events:none}
+#steer{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:14px}
+.round.steer{width:84px;height:84px;font-size:28px}
+#pedals{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:12px}
+.pedal{width:82px;border-radius:18px;border:1.5px solid rgba(220,238,250,.7);color:#fff;font-weight:800;
+  font-size:14.5px;letter-spacing:1px;box-shadow:0 5px 16px rgba(2,10,18,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.pedal.gas{height:128px;background:linear-gradient(180deg,rgba(34,150,92,.85),rgba(13,84,50,.88))}
+.pedal.brake{height:96px;background:linear-gradient(180deg,rgba(196,66,56,.85),rgba(118,32,27,.88))}
+.round.tiny{width:62px;height:62px;font-size:9.5px;line-height:1.2}
+/* Above the steering buttons: at the old right-hand spot it overlapped the
+   pedal cluster (handbrake+brake+gas is ~266 px wide from the right edge). */
+#btn-getout{position:absolute;left:calc(20px + env(safe-area-inset-left));bottom:calc(116px + env(safe-area-inset-bottom))}
+
+/* --- loading / pause --- */
+#loading,#pause{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center}
+#loading{background:
+  radial-gradient(ellipse 70% 46% at 72% 12%,rgba(255,214,140,.5),rgba(255,214,140,0) 62%),
+  radial-gradient(ellipse 130% 60% at 50% 112%,rgba(20,90,120,.65),rgba(20,90,120,0) 65%),
+  linear-gradient(180deg,#2b5d86 0%,#173d5e 42%,#0b2138 74%,#071423 100%)}
+#pause{background:rgba(5,15,26,.8)}
+.panel{text-align:center;padding:30px 36px;max-width:min(560px,94vw)}
+#pause .panel{background:linear-gradient(180deg,rgba(16,44,70,.96),rgba(8,24,40,.96));
+  border:1px solid rgba(190,220,240,.28);border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.panel h1{margin:0;font-size:clamp(32px,7vw,54px);font-weight:800;letter-spacing:2.5px;text-transform:uppercase;
+  color:#f6d488;text-shadow:0 2px 0 rgba(90,60,10,.55),0 6px 26px rgba(0,0,0,.65)}
+.panel h1::after{content:'';display:block;width:120px;height:2px;margin:14px auto 4px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#e8b64c,transparent)}
+.sub{color:#c3dcee;line-height:1.55;font-size:14.5px;letter-spacing:.4px}
+#loading .sub{text-transform:uppercase;letter-spacing:3.5px;font-size:12px;font-weight:700;color:#a9cbe2}
+#bar{height:10px;border-radius:999px;background:rgba(4,16,28,.65);border:1px solid rgba(190,220,240,.3);
+  overflow:hidden;margin:26px 0 12px;min-width:min(420px,78vw)}
+#bar-fill{height:100%;width:2%;border-radius:999px;
+  background:linear-gradient(90deg,#c98f2a,#e8b64c 55%,#ffe0a0);
+  box-shadow:0 0 14px rgba(232,182,76,.7);transition:width .25s}
+#load-status{color:#dbeaf6;font-size:13.5px;letter-spacing:.4px;min-height:20px}
+#load-error{color:#ffb3ab;background:rgba(120,20,15,.4);border:1px solid rgba(255,140,120,.6);border-radius:12px;padding:12px;font-size:14px;line-height:1.5;word-break:break-word}
+#pause .panel button{display:block;width:250px;max-width:80vw;margin:12px auto;padding:14px;font-size:16.5px;
+  font-weight:800;letter-spacing:1px;border-radius:14px;border:1.5px solid rgba(232,182,76,.85);color:#fff3d6;
+  background:linear-gradient(180deg,rgba(180,128,34,.55),rgba(110,76,16,.55));
+  box-shadow:0 5px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,240,200,.35)}
+#pause .panel button:active{filter:brightness(1.35)}
+.keys{font-size:12.5px;color:#9db9cf;line-height:1.7}
+#rotate{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(7,20,35,.94);font-size:24px;font-weight:700;line-height:1.5}
+#rotate small{font-size:14px;color:#bcd6ea;font-weight:400}
+@media (max-height:430px){
+  #minimap{width:136px;height:102px} #cafe-dist{top:calc(118px + env(safe-area-inset-top));font-size:11.5px}
+  .round.big{width:82px;height:82px} .round.small{width:60px;height:60px}
+  .round.steer{width:76px;height:76px}
+  .pedal.gas{height:106px} .pedal.brake{height:84px} #speedo{bottom:calc(132px + env(safe-area-inset-bottom))}
+  #speedo-num{font-size:30px}
+  .panel{padding:16px 24px} .panel h1{font-size:32px} .panel h1::after{margin:8px auto 2px}
+  #pause .panel button{padding:11px;margin:8px auto} .keys{line-height:1.5}
+}

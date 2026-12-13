@@ -1,0 +1,246 @@
+{
+ "compression": "meshopt",
+ "decoder": "Three.js GLTFLoader.setMeshoptDecoder(MeshoptDecoder) from three/examples/jsm/libs/meshopt_decoder.module.js; chunks also use EXT_mesh_gpu_instancing + KHR_mesh_quantization (built into GLTFLoader)",
+ "coordinateSystem": "metres, x east, y up, z south (north = -z); identical to scene.html, no recentering - load GLBs at origin with no transform",
+ "base": {
+  "id": "00",
+  "file": "map/00_Base_Roads_Ground_Water.glb",
+  "center": [
+   0.0,
+   0.0
+  ],
+  "bounds": [
+   -2800,
+   -2800,
+   2800,
+   2800
+  ],
+  "bytes": 1106428,
+  "drawnTris": 77806
+ },
+ "chunks": [
+  {
+   "id": "01",
+   "file": "map/01_West_North.glb",
+   "center": [
+    -318.62,
+    -185.79
+   ],
+   "bounds": [
+    -461.48,
+    -298.66,
+    -175.75,
+    -72.93
+   ],
+   "bytes": 1989212,
+   "drawnTris": 359827
+  },
+  {
+   "id": "02",
+   "file": "map/02_West_Middle.glb",
+   "center": [
+    -327.58,
+    15.96
+   ],
+   "bounds": [
+    -478.16,
+    -109.38,
+    -177.0,
+    141.3
+   ],
+   "bytes": 3077140,
+   "drawnTris": 401416
+  },
+  {
+   "id": "03",
+   "file": "map/03_West_South.glb",
+   "center": [
+    -326.28,
+    186.87
+   ],
+   "bounds": [
+    -479.35,
+    70.56,
+    -173.22,
+    303.17
+   ],
+   "bytes": 4551112,
+   "drawnTris": 428026
+  },
+  {
+   "id": "04",
+   "file": "map/04_WestCity_North.glb",
+   "center": [
+    -66.1,
+    -180.88
+   ],
+   "bounds": [
+    -202.21,
+    -282.8,
+    70,
+    -78.96
+   ],
+   "bytes": 8517988,
+   "drawnTris": 450525
+  },
+  {
+   "id": "05",
+   "file": "map/05_WestCity_Middle.glb",
+   "center": [
+    -56.12,
+    -3.03
+   ],
+   "bounds": [
+    -200.24,
+    -105,
+    88,
+    98.95
+   ],
+   "bytes": 12346228,
+   "drawnTris": 526240
+  },
+  {
+   "id": "06",
+   "file": "map/06_WestCity_South.glb",
+   "center": [
+    -58.12,
+    182.97
+   ],
+   "bounds": [
+    -202.57,
+    79.08,
+    86.34,
+    286.87
+   ],
+   "bytes": 5771660,
+   "drawnTris": 202944
+  },
+  {
+   "id": "07",
+   "file": "map/07_Centre_North.glb",
+   "center": [
+    169.83,
+    -186.45
+   ],
+   "bounds": [
+    49.77,
+    -293.39,
+    289.89,
+    -79.5
+   ],
+   "bytes": 7300148,
+   "drawnTris": 289515
+  },
+  {
+   "id": "08",
+   "file": "map/08_Centre_Middle.glb",
+   "center": [
+    171.69,
+    -4.37
+   ],
+   "bounds": [
+    51.62,
+    -103.74,
+    291.77,
+    95
+   ],
+   "bytes": 9044980,
+   "drawnTris": 372167
+  },
+  {
+   "id": "09",
+   "file": "map/09_Centre_South.glb",
+   "center": [
+    170.9,
+    174.86
+   ],
+   "bounds": [
+    53.55,
+    84.36,
+    288.25,
+    265.36
+   ],
+   "bytes": 5108840,
+   "drawnTris": 158648
+  },
+  {
+   "id": "10",
+   "file": "map/10_East_North.glb",
+   "center": [
+    372.46,
+    -179.65
+   ],
+   "bounds": [
+    269.51,
+    -275.42,
+    475.42,
+    -83.88
+   ],
+   "bytes": 5610392,
+   "drawnTris": 267148
+  },
+  {
+   "id": "11",
+   "file": "map/11_East_Middle.glb",
+   "center": [
+    371.85,
+    -0.38
+   ],
+   "bounds": [
+    268.17,
+    -101,
+    475.54,
+    100.24
+   ],
+   "bytes": 13948744,
+   "drawnTris": 493036
+  },
+  {
+   "id": "12",
+   "file": "map/12_East_South.glb",
+   "center": [
+    383.47,
+    185.55
+   ],
+   "bounds": [
+    254,
+    78.3,
+    512.93,
+    292.8
+   ],
+   "bytes": 6228256,
+   "drawnTris": 177178
+  }
+ ],
+ "points": {
+  "house": [
+   -424.5,
+   251
+  ],
+  "spawn": [
+   -415.68,
+   253.29
+  ],
+  "car": [
+   -418.5,
+   257.5
+  ],
+  "carHeading": -0.59,
+  "cafe": [
+   322,
+   -29.8
+  ]
+ },
+ "pointsNote": "carHeading = Three.js rotation.y from scene.html (-0.59); cafe = open-front door marker (cafe building centre [322,-34]); spawn = beside carport, ~5m from car, outside all colliders",
+ "car": {
+  "file": "models/ryan_car.glb",
+  "scale": 0.959,
+  "forwardAxis": "+x",
+  "yOffset": 0.004,
+  "bytes": 149792,
+  "note": "Local bounds x[-2.265,2.530] y[-0.004,1.396] z[-1.056,1.001]; headlights at +x, red lights at -x, so forward is +x (NOT -z). scale 0.959 => 4.60m long, 1.97m wide, 1.34m high. Origin near centre (x offset +0.13m), ground at y~-0.004. If game forward is -z, rotate model child rotation.y = +PI/2... verify sign in code: rotation.y=PI/2 maps +x to -z in Three.js."
+ },
+ "colliders": "map/colliders.json",
+ "character": null,
+ "characterNote": "No character GLB shipped: char_parts.glb needs Cinderlight custom _BONEA/_BONEB/_BONEW skinning code. Use temporary procedural character."
+}

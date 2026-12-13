@@ -1,0 +1,19 @@
+# Dependencies and build output (rebuilt by npm / GitHub Actions)
+node_modules/
+dist/
+
+# Local tooling and caches
+.cache/
+*.log
+.DS_Store
+
+# Android local state (the android/ project itself IS committed;
+# android/.gitignore and android/app/.gitignore cover Gradle output,
+# local.properties and the copied web assets, which `npx cap sync`
+# regenerates from dist/)
+android/local.properties
+*.keystore
+*.jks
+
+# NOTE: public/ map and model binaries (.glb) are game assets and must
+# stay in the repository. Do not add *.glb, *.png or public/ here.

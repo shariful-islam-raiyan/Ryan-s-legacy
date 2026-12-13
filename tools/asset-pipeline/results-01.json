@@ -1,0 +1,58 @@
+[
+ {
+  "file": "01_West_North.glb",
+  "bytesBefore": 15302456,
+  "bytes": 4032248,
+  "before": {
+   "uniqueTris": 231165,
+   "drawnTris": 2679559,
+   "nodes": 3111,
+   "meshes": 197,
+   "textures": 12,
+   "texBytes": 3897350,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -461.48232441229266,
+     -13.7,
+     -298.65508860950746
+    ],
+    "max": [
+     -175.75289651344116,
+     34.89915249809179,
+     -72.9285984505308
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 56082,
+   "drawnTris": 373052,
+   "nodes": 210,
+   "meshes": 197,
+   "textures": 12,
+   "texBytes": 3006868,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -461.48232441229266,
+     -13.7,
+     -298.65508860950746
+    ],
+    "max": [
+     -175.75289651344116,
+     34.89915249809179,
+     -72.9285984505308
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 13604
+ }
+]

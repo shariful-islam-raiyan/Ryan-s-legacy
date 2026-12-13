@@ -1,0 +1,58 @@
+[
+ {
+  "file": "05_WestCity_Middle.glb",
+  "bytesBefore": 69400104,
+  "bytes": 12346212,
+  "before": {
+   "uniqueTris": 623398,
+   "drawnTris": 765425,
+   "nodes": 961,
+   "meshes": 486,
+   "textures": 100,
+   "texBytes": 13698322,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -200.23523075775972,
+     -2.3841857821338408e-8,
+     -105
+    ],
+    "max": [
+     88,
+     107.59423230466936,
+     98.9476318359375
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 449301,
+   "drawnTris": 526240,
+   "nodes": 544,
+   "meshes": 372,
+   "textures": 99,
+   "texBytes": 4426833,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -200.23523075775972,
+     -2.3841857821338408e-8,
+     -105
+    ],
+    "max": [
+     88,
+     107.59423230466936,
+     98.9476318359375
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 16437
+ }
+]

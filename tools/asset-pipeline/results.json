@@ -1,0 +1,785 @@
+[
+ {
+  "file": "00_Base_Roads_Ground_Water.glb",
+  "bytesBefore": 4483700,
+  "bytes": 1106428,
+  "before": {
+   "uniqueTris": 77806,
+   "drawnTris": 77806,
+   "nodes": 128,
+   "meshes": 127,
+   "textures": 7,
+   "texBytes": 1852218,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -2800,
+     -0.6000000000006217,
+     -2800
+    ],
+    "max": [
+     2800,
+     8.879964828491211,
+     2800
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 77806,
+   "drawnTris": 77806,
+   "nodes": 128,
+   "meshes": 127,
+   "textures": 7,
+   "texBytes": 534832,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -2800,
+     -0.6000000000006217,
+     -2800
+    ],
+    "max": [
+     2800,
+     8.879964828491211,
+     2800
+    ]
+   },
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 2387
+ },
+ {
+  "file": "01_West_North.glb",
+  "bytesBefore": 15302456,
+  "bytes": 1989212,
+  "before": {
+   "uniqueTris": 231165,
+   "drawnTris": 2679559,
+   "nodes": 3111,
+   "meshes": 197,
+   "textures": 12,
+   "texBytes": 3897350,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -461.48232441229266,
+     -13.7,
+     -298.65508860950746
+    ],
+    "max": [
+     -175.75289651344116,
+     34.89915249809179,
+     -72.9285984505308
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 45446,
+   "drawnTris": 359827,
+   "nodes": 210,
+   "meshes": 197,
+   "textures": 12,
+   "texBytes": 1051480,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -461.48232441229266,
+     -13.7,
+     -298.65508860950746
+    ],
+    "max": [
+     -175.75289651344116,
+     34.89915249809179,
+     -72.9285984505308
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 10913
+ },
+ {
+  "file": "02_West_Middle.glb",
+  "bytesBefore": 21059832,
+  "bytes": 3077140,
+  "before": {
+   "uniqueTris": 221546,
+   "drawnTris": 2947930,
+   "nodes": 3571,
+   "meshes": 192,
+   "textures": 21,
+   "texBytes": 5448903,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -478.1624484301431,
+     -1.2848024368286133,
+     -109.38263742757094
+    ],
+    "max": [
+     -176.99828880869833,
+     35.13603155124115,
+     141.29534912109375
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 52529,
+   "drawnTris": 401416,
+   "nodes": 211,
+   "meshes": 192,
+   "textures": 21,
+   "texBytes": 1761218,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -478.1624484301431,
+     -1.2848024368286133,
+     -109.38263742757094
+    ],
+    "max": [
+     -176.99828880869833,
+     35.13603155124115,
+     141.29534912109375
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 8706
+ },
+ {
+  "file": "03_West_South.glb",
+  "bytesBefore": 25502916,
+  "bytes": 4551112,
+  "before": {
+   "uniqueTris": 333395,
+   "drawnTris": 2799391,
+   "nodes": 3455,
+   "meshes": 371,
+   "textures": 59,
+   "texBytes": 8107833,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -479.3470242163599,
+     -1.4059817790985107,
+     70.56075431651848
+    ],
+    "max": [
+     -173.21925329753236,
+     34.78764789856123,
+     303.1732709446818
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 110010,
+   "drawnTris": 428026,
+   "nodes": 321,
+   "meshes": 305,
+   "textures": 51,
+   "texBytes": 2515241,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -479.3470242163599,
+     -1.4059817790985107,
+     70.56075431651848
+    ],
+    "max": [
+     -173.21925329753236,
+     34.78764789856123,
+     303.1732709446818
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [
+   "RL_ryan_car_1166"
+  ],
+  "ms": 11783
+ },
+ {
+  "file": "04_WestCity_North.glb",
+  "bytesBefore": 50998908,
+  "bytes": 8517988,
+  "before": {
+   "uniqueTris": 297964,
+   "drawnTris": 732296,
+   "nodes": 1465,
+   "meshes": 513,
+   "textures": 126,
+   "texBytes": 18922804,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -202.20834168254024,
+     -9.999999759218008,
+     -282.7970765855915
+    ],
+    "max": [
+     70,
+     95.48298118711936,
+     -78.95819854736328
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 183696,
+   "drawnTris": 450525,
+   "nodes": 558,
+   "meshes": 377,
+   "textures": 124,
+   "texBytes": 5280283,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -202.20834168254024,
+     -9.999999759218008,
+     -282.7970765855915
+    ],
+    "max": [
+     70,
+     95.48298118711936,
+     -78.95819854736328
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 14559
+ },
+ {
+  "file": "05_WestCity_Middle.glb",
+  "bytesBefore": 69400104,
+  "bytes": 12346228,
+  "before": {
+   "uniqueTris": 623398,
+   "drawnTris": 765425,
+   "nodes": 961,
+   "meshes": 486,
+   "textures": 100,
+   "texBytes": 13698322,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -200.23523075775972,
+     -2.3841857821338408e-8,
+     -105
+    ],
+    "max": [
+     88,
+     107.59423230466936,
+     98.9476318359375
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 449301,
+   "drawnTris": 526240,
+   "nodes": 544,
+   "meshes": 372,
+   "textures": 99,
+   "texBytes": 4426833,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -200.23523075775972,
+     -2.3841857821338408e-8,
+     -105
+    ],
+    "max": [
+     88,
+     107.59423230466936,
+     98.9476318359375
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 16406
+ },
+ {
+  "file": "06_WestCity_South.glb",
+  "bytesBefore": 35858908,
+  "bytes": 5771660,
+  "before": {
+   "uniqueTris": 269223,
+   "drawnTris": 352864,
+   "nodes": 773,
+   "meshes": 445,
+   "textures": 70,
+   "texBytes": 10912024,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -202.57167466523526,
+     -1.528754711151123,
+     79.08340454101562
+    ],
+    "max": [
+     86.34147894613781,
+     61.40493881936594,
+     286.866576003806
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 157739,
+   "drawnTris": 202944,
+   "nodes": 519,
+   "meshes": 327,
+   "textures": 69,
+   "texBytes": 3487470,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -202.57167466523526,
+     -1.528754711151123,
+     79.08340454101562
+    ],
+    "max": [
+     86.34147894613781,
+     61.40493881936594,
+     286.866576003806
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 4759
+ },
+ {
+  "file": "07_Centre_North.glb",
+  "bytesBefore": 39813548,
+  "bytes": 7300148,
+  "before": {
+   "uniqueTris": 230777,
+   "drawnTris": 488293,
+   "nodes": 1285,
+   "meshes": 489,
+   "textures": 106,
+   "texBytes": 14298289,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     49.769535064697266,
+     -0.40000043973922733,
+     -293.3949496584925
+    ],
+    "max": [
+     289.8852233886719,
+     85.38447596092546,
+     -79.49771118164062
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 156474,
+   "drawnTris": 289515,
+   "nodes": 517,
+   "meshes": 355,
+   "textures": 105,
+   "texBytes": 4337719,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     49.769535064697266,
+     -0.40000043973922733,
+     -293.3949496584925
+    ],
+    "max": [
+     289.8852233886719,
+     85.38447596092546,
+     -79.49771118164062
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 8650
+ },
+ {
+  "file": "08_Centre_Middle.glb",
+  "bytesBefore": 50260432,
+  "bytes": 9044980,
+  "before": {
+   "uniqueTris": 440560,
+   "drawnTris": 550969,
+   "nodes": 866,
+   "meshes": 461,
+   "textures": 87,
+   "texBytes": 11611551,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     51.616024017333984,
+     -4.768371586472142e-8,
+     -103.73861694335938
+    ],
+    "max": [
+     291.769287109375,
+     118.11720247625834,
+     95
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 309488,
+   "drawnTris": 372167,
+   "nodes": 506,
+   "meshes": 351,
+   "textures": 86,
+   "texBytes": 3686221,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     51.616024017333984,
+     -4.768371586472142e-8,
+     -103.73861694335938
+    ],
+    "max": [
+     291.769287109375,
+     118.11720247625834,
+     95
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 9501
+ },
+ {
+  "file": "09_Centre_South.glb",
+  "bytesBefore": 35059112,
+  "bytes": 5108840,
+  "before": {
+   "uniqueTris": 192025,
+   "drawnTris": 264848,
+   "nodes": 675,
+   "meshes": 379,
+   "textures": 63,
+   "texBytes": 9278325,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     53.54518508911133,
+     -0.15000000000000002,
+     84.35739135742188
+    ],
+    "max": [
+     288.2477722167969,
+     76.57106183118074,
+     265.36199165373154
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 117240,
+   "drawnTris": 158648,
+   "nodes": 417,
+   "meshes": 265,
+   "textures": 62,
+   "texBytes": 2838700,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     53.54518508911133,
+     -0.15000000000000002,
+     84.35739135742188
+    ],
+    "max": [
+     288.2477722167969,
+     76.57106183118074,
+     265.36199165373154
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 7010
+ },
+ {
+  "file": "10_East_North.glb",
+  "bytesBefore": 24969304,
+  "bytes": 5610392,
+  "before": {
+   "uniqueTris": 172778,
+   "drawnTris": 398477,
+   "nodes": 876,
+   "meshes": 330,
+   "textures": 93,
+   "texBytes": 12148556,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     269.50567626953125,
+     -1.3999999523162843,
+     -275.4215207046241
+    ],
+    "max": [
+     475.4161410468874,
+     85.34184870647869,
+     -83.88159942626953
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 120243,
+   "drawnTris": 267148,
+   "nodes": 355,
+   "meshes": 222,
+   "textures": 92,
+   "texBytes": 3609587,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     269.50567626953125,
+     -1.3999999523162843,
+     -275.4215207046241
+    ],
+    "max": [
+     475.4161410468874,
+     85.34184870647869,
+     -83.88159942626953
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 8509
+ },
+ {
+  "file": "11_East_Middle.glb",
+  "bytesBefore": 56793460,
+  "bytes": 13948744,
+  "before": {
+   "uniqueTris": 479559,
+   "drawnTris": 611985,
+   "nodes": 829,
+   "meshes": 463,
+   "textures": 126,
+   "texBytes": 16001667,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     268.1694030761719,
+     -0.15000000000000002,
+     -101
+    ],
+    "max": [
+     475.54033707134204,
+     97.46360310569567,
+     100.23733520507812
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 388621,
+   "drawnTris": 493036,
+   "nodes": 671,
+   "meshes": 358,
+   "textures": 125,
+   "texBytes": 6982141,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     268.1694030761719,
+     -0.15000000000000002,
+     -101
+    ],
+    "max": [
+     475.54033707134204,
+     97.46360310569567,
+     100.23733520507812
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 10479
+ },
+ {
+  "file": "12_East_South.glb",
+  "bytesBefore": 43847832,
+  "bytes": 6228256,
+  "before": {
+   "uniqueTris": 269965,
+   "drawnTris": 331301,
+   "nodes": 564,
+   "meshes": 321,
+   "textures": 89,
+   "texBytes": 12106084,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     254,
+     -2.737510091781616,
+     78.2988052368164
+    ],
+    "max": [
+     512.9328069411047,
+     57.74508922853786,
+     292.7992356202005
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 146704,
+   "drawnTris": 177178,
+   "nodes": 366,
+   "meshes": 243,
+   "textures": 88,
+   "texBytes": 3621073,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     254,
+     -2.737510091781616,
+     78.2988052368164
+    ],
+    "max": [
+     512.9328069411047,
+     57.74508922853786,
+     292.7992356202005
+    ]
+   },
+   "extensions": [
+    "EXT_mesh_gpu_instancing",
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": [],
+  "ms": 9022
+ },
+ {
+  "file": "ryan_car.glb",
+  "bytesBefore": 405020,
+  "bytes": 149792,
+  "before": {
+   "uniqueTris": 26736,
+   "drawnTris": 26736,
+   "nodes": 24,
+   "meshes": 24,
+   "textures": 0,
+   "texBytes": 0,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -2.265118471590105,
+     -0.004189068552755026,
+     -1.0563810268956564
+    ],
+    "max": [
+     2.5296743649856026,
+     1.3960419267548287,
+     1.0012334026066747
+    ]
+   },
+   "extensions": []
+  },
+  "after": {
+   "uniqueTris": 20102,
+   "drawnTris": 20102,
+   "nodes": 24,
+   "meshes": 24,
+   "textures": 0,
+   "texBytes": 0,
+   "externalTex": 0,
+   "bounds": {
+    "min": [
+     -2.265118471590105,
+     -0.004189068552755026,
+     -1.0563810268956564
+    ],
+    "max": [
+     2.5296743649856026,
+     1.3960419267548287,
+     1.0012334026066747
+    ]
+   },
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "note": "bounds from source geometry (getBounds does not expand GPU instances); layout unchanged"
+  },
+  "removed": []
+ }
+]

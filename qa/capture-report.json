@@ -1,0 +1,40 @@
+{
+  "drive": {
+    "ready": true,
+    "error": null,
+    "carFallback": false,
+    "mode": "car",
+    "quality": "Low",
+    "player": {
+      "x": 310.45,
+      "z": -19,
+      "heading": -2.82
+    },
+    "car": {
+      "x": 310.45,
+      "z": -19,
+      "heading": 1.571,
+      "speed": 15.83
+    },
+    "camYaw": 1.571,
+    "loadedChunks": [
+      "07",
+      "08",
+      "10",
+      "11"
+    ],
+    "failed": [],
+    "colliders": 514,
+    "bounds": [
+      -479.4,
+      -298.7,
+      512.9,
+      303.2
+    ],
+    "time": 2.7,
+    "consoleErrors": [],
+    "consoleWarnings": [],
+    "wallMs": 160932,
+    "file": "03-driving.png"
+  }
+}

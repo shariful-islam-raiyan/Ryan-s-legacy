@@ -1,0 +1,8 @@
+Model Information:
+* title:	Chinese market
+* source:	https://sketchfab.com/3d-models/chinese-market-74ce2820d1024d6e90c9cc5001ea1983
+* author:	katydid (https://sketchfab.com/Katydid.)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works
