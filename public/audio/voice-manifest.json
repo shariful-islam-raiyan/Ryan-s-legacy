@@ -1,0 +1,507 @@
+{
+ "ch1_wake_01": {
+  "speaker": "narration",
+  "text": "Morning. Waves, far below the jungle. A phone buzzes on wood.",
+  "file": "audio/voice/ch1_wake_01.mp3"
+ },
+ "ch1_wake_02": {
+  "speaker": "mira",
+  "text": "Ryan? Are you awake?",
+  "file": "audio/voice/ch1_wake_02.mp3"
+ },
+ "ch1_wake_03": {
+  "speaker": "ryan",
+  "text": "I am now.",
+  "file": "audio/voice/ch1_wake_03.mp3"
+ },
+ "ch1_wake_04": {
+  "speaker": "mira",
+  "text": "Sorry. I wouldn't call this early if it wasn't important.",
+  "file": "audio/voice/ch1_wake_04.mp3"
+ },
+ "ch1_wake_05": {
+  "speaker": "ryan",
+  "text": "What happened?",
+  "file": "audio/voice/ch1_wake_05.mp3"
+ },
+ "ch1_wake_06": {
+  "speaker": "mira",
+  "text": "Not on the phone. Come to the cafe. Please.",
+  "file": "audio/voice/ch1_wake_06.mp3"
+ },
+ "ch1_wake_07": {
+  "speaker": "ryan",
+  "text": "Give me ten minutes.",
+  "file": "audio/voice/ch1_wake_07.mp3"
+ },
+ "ch1_wake_08": {
+  "speaker": "mira",
+  "text": "The road from your place takes longer than ten minutes.",
+  "file": "audio/voice/ch1_wake_08.mp3"
+ },
+ "ch1_wake_09": {
+  "speaker": "ryan",
+  "text": "Then don't start worrying until I get there.",
+  "file": "audio/voice/ch1_wake_09.mp3"
+ },
+ "ch1_wake_10": {
+  "speaker": "narration",
+  "text": "Mira sounded afraid. Mira never sounds afraid.",
+  "file": "audio/voice/ch1_wake_10.mp3"
+ },
+ "ch1_drive_01": {
+  "speaker": "ryan",
+  "text": "\"Not on the phone.\" ...That's never good.",
+  "file": "audio/voice/ch1_drive_01.mp3"
+ },
+ "ch1_coffee_01": {
+  "speaker": "mira",
+  "text": "You came.",
+  "file": "audio/voice/ch1_coffee_01.mp3"
+ },
+ "ch1_coffee_02": {
+  "speaker": "ryan",
+  "text": "You called.",
+  "file": "audio/voice/ch1_coffee_02.mp3"
+ },
+ "ch1_coffee_03": {
+  "speaker": "mira",
+  "text": "Drink first. You look like you slept in that shirt.",
+  "file": "audio/voice/ch1_coffee_03.mp3"
+ },
+ "ch1_coffee_04": {
+  "speaker": "ryan",
+  "text": "Mira.",
+  "file": "audio/voice/ch1_coffee_04.mp3"
+ },
+ "ch1_coffee_05": {
+  "speaker": "mira",
+  "text": "...Okay. The owner of that building — he wants this cafe gone. He says it's in the way of his work. His building, his plans.",
+  "file": "audio/voice/ch1_coffee_05.mp3"
+ },
+ "ch1_coffee_06": {
+  "speaker": "ryan",
+  "text": "Did he threaten you?",
+  "file": "audio/voice/ch1_coffee_06.mp3"
+ },
+ "ch1_coffee_07": {
+  "speaker": "mira",
+  "text": "Men like him don't threaten. They \"inform.\" They smile and tell you what is going to happen.",
+  "file": "audio/voice/ch1_coffee_07.mp3"
+ },
+ "ch1_coffee_08": {
+  "speaker": "ryan",
+  "text": "And what did you tell them?",
+  "file": "audio/voice/ch1_coffee_08.mp3"
+ },
+ "ch1_coffee_09": {
+  "speaker": "mira",
+  "text": "That this cafe is mine. Every chair. Every cup. I built this from nothing, Ryan. I am not walking away because a rich man drew a line on a map.",
+  "file": "audio/voice/ch1_coffee_09.mp3"
+ },
+ "ch1_coffee_10": {
+  "speaker": "ryan",
+  "text": "I know.",
+  "file": "audio/voice/ch1_coffee_10.mp3"
+ },
+ "ch1_coffee_11": {
+  "speaker": "mira",
+  "text": "Then why do you look worried?",
+  "file": "audio/voice/ch1_coffee_11.mp3"
+ },
+ "ch1_coffee_12": {
+  "speaker": "ryan",
+  "text": "Because I know you.",
+  "file": "audio/voice/ch1_coffee_12.mp3"
+ },
+ "ch1_coffee_13": {
+  "speaker": "ryan",
+  "text": "Listen to me. If anything happens — anything — you call me first. Not after. First. I will look into it.",
+  "file": "audio/voice/ch1_coffee_13.mp3"
+ },
+ "ch1_coffee_14": {
+  "speaker": "mira",
+  "text": "And do what?",
+  "file": "audio/voice/ch1_coffee_14.mp3"
+ },
+ "ch1_coffee_15": {
+  "speaker": "ryan",
+  "text": "Whatever needs doing.",
+  "file": "audio/voice/ch1_coffee_15.mp3"
+ },
+ "ch1_coffee_16": {
+  "speaker": "mira",
+  "text": "Ryan. Thank you.",
+  "file": "audio/voice/ch1_coffee_16.mp3"
+ },
+ "ch1_coffee_17": {
+  "speaker": "ryan",
+  "text": "Coffee was good.",
+  "file": "audio/voice/ch1_coffee_17.mp3"
+ },
+ "ch1_roam_01": {
+  "speaker": "ryan",
+  "text": "She built that cafe from nothing. ...And he thinks he can just take it.",
+  "file": "audio/voice/ch1_roam_01.mp3"
+ },
+ "ch1_call2_01": {
+  "speaker": "mira",
+  "text": "Ryan. Ryan, they're here.",
+  "file": "audio/voice/ch1_call2_01.mp3"
+ },
+ "ch1_call2_02": {
+  "speaker": "ryan",
+  "text": "Who?",
+  "file": "audio/voice/ch1_call2_02.mp3"
+ },
+ "ch1_call2_03": {
+  "speaker": "mira",
+  "text": "His men. Four of them. They're telling everyone to get out — they say the cafe closes today —",
+  "file": "audio/voice/ch1_call2_03.mp3"
+ },
+ "ch1_call2_04": {
+  "speaker": "man1",
+  "text": "Put the phone down.",
+  "file": "audio/voice/ch1_call2_04.mp3"
+ },
+ "ch1_call2_05": {
+  "speaker": "mira",
+  "text": "Don't touch me!",
+  "file": "audio/voice/ch1_call2_05.mp3"
+ },
+ "ch1_call2_06": {
+  "speaker": "ryan",
+  "text": "Mira. Listen. Go behind the counter. I'm coming.",
+  "file": "audio/voice/ch1_call2_06.mp3"
+ },
+ "ch1_call2_07": {
+  "speaker": "mira",
+  "text": "Hurry.",
+  "file": "audio/voice/ch1_call2_07.mp3"
+ },
+ "ch1_call2_08": {
+  "speaker": "ryan",
+  "text": "Hold on. Just hold on.",
+  "file": "audio/voice/ch1_call2_08.mp3"
+ },
+ "ch1_conf_01": {
+  "speaker": "man1",
+  "text": "Nothing to see here! This place is finished. Find another cafe.",
+  "file": "audio/voice/ch1_conf_01.mp3"
+ },
+ "ch1_conf_02": {
+  "speaker": "mira",
+  "text": "This is my cafe. Get away from my door.",
+  "file": "audio/voice/ch1_conf_02.mp3"
+ },
+ "ch1_conf_03": {
+  "speaker": "man1",
+  "text": "Your door? Lady, you don't own the ground you're standing on. You just don't know it yet.",
+  "file": "audio/voice/ch1_conf_03.mp3"
+ },
+ "ch1_conf_04": {
+  "speaker": "ryan",
+  "text": "She asked you to leave.",
+  "file": "audio/voice/ch1_conf_04.mp3"
+ },
+ "ch1_conf_05": {
+  "speaker": "man1",
+  "text": "And who are you?",
+  "file": "audio/voice/ch1_conf_05.mp3"
+ },
+ "ch1_conf_06": {
+  "speaker": "ryan",
+  "text": "The one she called.",
+  "file": "audio/voice/ch1_conf_06.mp3"
+ },
+ "ch1_conf_07": {
+  "speaker": "man2",
+  "text": "Go home, hero. This is business.",
+  "file": "audio/voice/ch1_conf_07.mp3"
+ },
+ "ch1_conf_08": {
+  "speaker": "ryan",
+  "text": "Then do your business somewhere else.",
+  "file": "audio/voice/ch1_conf_08.mp3"
+ },
+ "ch1_conf_09": {
+  "speaker": "narration",
+  "text": "The man shoves Ryan. Ryan looks at the hand on his chest. Then at Mira.",
+  "file": "audio/voice/ch1_conf_09.mp3"
+ },
+ "ch1_after_01": {
+  "speaker": "ryan",
+  "text": "Tell your boss the cafe stays.",
+  "file": "audio/voice/ch1_after_01.mp3"
+ },
+ "ch1_after_02": {
+  "speaker": "mira",
+  "text": "Ryan, your hand —",
+  "file": "audio/voice/ch1_after_02.mp3"
+ },
+ "ch1_after_03": {
+  "speaker": "ryan",
+  "text": "I'm fine. Are you?",
+  "file": "audio/voice/ch1_after_03.mp3"
+ },
+ "ch1_after_04": {
+  "speaker": "mira",
+  "text": "I... yes. Yes.",
+  "file": "audio/voice/ch1_after_04.mp3"
+ },
+ "ch1_after_05": {
+  "speaker": "narration",
+  "text": "Sirens. The crowd suddenly finds somewhere else to look.",
+  "file": "audio/voice/ch1_after_05.mp3"
+ },
+ "ch1_police_01": {
+  "speaker": "narration",
+  "text": "The men are put in the car. Nobody writes anything down. Nobody asks Mira what happened.",
+  "file": "audio/voice/ch1_police_01.mp3"
+ },
+ "ch1_police_02": {
+  "speaker": "officer",
+  "text": "You too. In the car.",
+  "file": "audio/voice/ch1_police_02.mp3"
+ },
+ "ch1_police_03": {
+  "speaker": "mira",
+  "text": "No! Officer, please — he was helping me. Those men came to shut my cafe. He stopped them. Ask anyone here!",
+  "file": "audio/voice/ch1_police_03.mp3"
+ },
+ "ch1_police_04": {
+  "speaker": "officer",
+  "text": "...Anyone?",
+  "file": "audio/voice/ch1_police_04.mp3"
+ },
+ "ch1_police_05": {
+  "speaker": "narration",
+  "text": "Silence. People look at the ground.",
+  "file": "audio/voice/ch1_police_05.mp3"
+ },
+ "ch1_police_06": {
+  "speaker": "mira",
+  "text": "I am telling you the truth.",
+  "file": "audio/voice/ch1_police_06.mp3"
+ },
+ "ch1_police_07": {
+  "speaker": "officer",
+  "text": "You're lucky she talks fast.",
+  "file": "audio/voice/ch1_police_07.mp3"
+ },
+ "ch1_police_08": {
+  "speaker": "ryan",
+  "text": "Where are you taking them?",
+  "file": "audio/voice/ch1_police_08.mp3"
+ },
+ "ch1_police_09": {
+  "speaker": "officer",
+  "text": "Station. Where else?",
+  "file": "audio/voice/ch1_police_09.mp3"
+ },
+ "ch1_police_10": {
+  "speaker": "ryan",
+  "text": "Good.",
+  "file": "audio/voice/ch1_police_10.mp3"
+ },
+ "ch1_police_11": {
+  "speaker": "mira",
+  "text": "It's over. Tell me it's over.",
+  "file": "audio/voice/ch1_police_11.mp3"
+ },
+ "ch1_police_12": {
+  "speaker": "ryan",
+  "text": "Go inside. Make coffee. I'll call you later.",
+  "file": "audio/voice/ch1_police_12.mp3"
+ },
+ "ch1_police_13": {
+  "speaker": "narration",
+  "text": "He does not say it is over.",
+  "file": "audio/voice/ch1_police_13.mp3"
+ },
+ "ch1_call3_01": {
+  "speaker": "mira",
+  "text": "I keep thinking... if you got arrested because of me —",
+  "file": "audio/voice/ch1_call3_01.mp3"
+ },
+ "ch1_call3_02": {
+  "speaker": "ryan",
+  "text": "I didn't.",
+  "file": "audio/voice/ch1_call3_02.mp3"
+ },
+ "ch1_call3_03": {
+  "speaker": "mira",
+  "text": "Ryan —",
+  "file": "audio/voice/ch1_call3_03.mp3"
+ },
+ "ch1_call3_04": {
+  "speaker": "ryan",
+  "text": "Mira. Eat something. Lock up early today.",
+  "file": "audio/voice/ch1_call3_04.mp3"
+ },
+ "ch1_cig_01": {
+  "speaker": "narration",
+  "text": "For the first time all day, nothing is happening. City sounds. Smoke.",
+  "file": "audio/voice/ch1_cig_01.mp3"
+ },
+ "ch1_cig_02": {
+  "speaker": "narration",
+  "text": "A police car stops. The same men get out. No handcuffs. One stretches like a man leaving a taxi.",
+  "file": "audio/voice/ch1_cig_02.mp3"
+ },
+ "ch1_cig_03": {
+  "speaker": "narration",
+  "text": "One of them says something to the officer. The officer laughs. The car drives away.",
+  "file": "audio/voice/ch1_cig_03.mp3"
+ },
+ "ch1_cig_04": {
+  "speaker": "ryan",
+  "text": "Station. Where else.",
+  "file": "audio/voice/ch1_cig_04.mp3"
+ },
+ "ch1_cig_05": {
+  "speaker": "narration",
+  "text": "He drops the cigarette and crushes it under his shoe.",
+  "file": "audio/voice/ch1_cig_05.mp3"
+ },
+ "ch1_cig_06": {
+  "speaker": "man2",
+  "text": "It's him! Go, go, go!",
+  "file": "audio/voice/ch1_cig_06.mp3"
+ },
+ "ch1_cig_07": {
+  "speaker": "ryan",
+  "text": "Hey! STOP!",
+  "file": "audio/voice/ch1_cig_07.mp3"
+ },
+ "ch1_chase_01": {
+  "speaker": "narration",
+  "text": "Brake lights. Horns. Then just traffic, moving like nothing happened.",
+  "file": "audio/voice/ch1_chase_01.mp3"
+ },
+ "ch1_chase_02": {
+  "speaker": "ryan",
+  "text": "...Who are you people?",
+  "file": "audio/voice/ch1_chase_02.mp3"
+ },
+ "ch1_sleep_01": {
+  "speaker": "narration",
+  "text": "No call from Mira. He almost calls her. He doesn't.",
+  "file": "audio/voice/ch1_sleep_01.mp3"
+ },
+ "ch1_sleep_02": {
+  "speaker": "ryan",
+  "text": "She'll be fine.",
+  "file": "audio/voice/ch1_sleep_02.mp3"
+ },
+ "ch1_sleep_03": {
+  "speaker": "narration",
+  "text": "Black. Waves. Morning light — the same house, but today there is no phone call.",
+  "file": "audio/voice/ch1_sleep_03.mp3"
+ },
+ "ch1_amb_01": {
+  "speaker": "man1",
+  "text": "Morning, hero.",
+  "file": "audio/voice/ch1_amb_01.mp3"
+ },
+ "ch1_amb_02": {
+  "speaker": "ryan",
+  "text": "You should be in a cell.",
+  "file": "audio/voice/ch1_amb_02.mp3"
+ },
+ "ch1_amb_03": {
+  "speaker": "man1",
+  "text": "We were. For about ten minutes. Nice people, your police.",
+  "file": "audio/voice/ch1_amb_03.mp3"
+ },
+ "ch1_amb_04": {
+  "speaker": "man2",
+  "text": "You embarrassed us yesterday. In front of everyone.",
+  "file": "audio/voice/ch1_amb_04.mp3"
+ },
+ "ch1_amb_05": {
+  "speaker": "ryan",
+  "text": "You came for a woman's cafe. You embarrassed yourselves.",
+  "file": "audio/voice/ch1_amb_05.mp3"
+ },
+ "ch1_amb_06": {
+  "speaker": "narration",
+  "text": "That is when they hit him.",
+  "file": "audio/voice/ch1_amb_06.mp3"
+ },
+ "ch1_reveal_01": {
+  "speaker": "ryan",
+  "text": "Who is he? The building owner. Talk.",
+  "file": "audio/voice/ch1_reveal_01.mp3"
+ },
+ "ch1_reveal_02": {
+  "speaker": "man1",
+  "text": "You really don't know. God. You really don't know who you touched.",
+  "file": "audio/voice/ch1_reveal_02.mp3"
+ },
+ "ch1_reveal_03": {
+  "speaker": "ryan",
+  "text": "Then tell me.",
+  "file": "audio/voice/ch1_reveal_03.mp3"
+ },
+ "ch1_reveal_04": {
+  "speaker": "man1",
+  "text": "He owns buildings the way you own shirts. That's just what people see. Underneath... he's the man. The big one. Police, land, ports — everything in this city asks him first.",
+  "file": "audio/voice/ch1_reveal_04.mp3"
+ },
+ "ch1_reveal_05": {
+  "speaker": "ryan",
+  "text": "A mafia.",
+  "file": "audio/voice/ch1_reveal_05.mp3"
+ },
+ "ch1_reveal_06": {
+  "speaker": "man1",
+  "text": "Don't say it like it's a movie. Men disappear for less than what you did yesterday. Killing is nothing to him. Nothing. You understand?",
+  "file": "audio/voice/ch1_reveal_06.mp3"
+ },
+ "ch1_reveal_07": {
+  "speaker": "man1",
+  "text": "Your Mira? He could have ended that in one night. He didn't. Small matter, he said. Settle it quietly. He was being kind.",
+  "file": "audio/voice/ch1_reveal_07.mp3"
+ },
+ "ch1_reveal_08": {
+  "speaker": "ryan",
+  "text": "Kind.",
+  "file": "audio/voice/ch1_reveal_08.mp3"
+ },
+ "ch1_reveal_09": {
+  "speaker": "man1",
+  "text": "Yesterday you made it loud.",
+  "file": "audio/voice/ch1_reveal_09.mp3"
+ },
+ "ch1_reveal_10": {
+  "speaker": "ryan",
+  "text": "Mira won't leave that cafe. Not for money. Not for fear. ...So he is the one who has to understand.",
+  "file": "audio/voice/ch1_reveal_10.mp3"
+ },
+ "ch1_final_01": {
+  "speaker": "man1",
+  "text": "Hey! Hero!",
+  "file": "audio/voice/ch1_final_01.mp3"
+ },
+ "ch1_final_02": {
+  "speaker": "man1",
+  "text": "Whatever you do... however strong you think you are... that man can kill her. One phone call. That's all Mira is to him. One phone call.",
+  "file": "audio/voice/ch1_final_02.mp3"
+ },
+ "ch1_final_03": {
+  "speaker": "ryan",
+  "text": "Then tell him something for me.",
+  "file": "audio/voice/ch1_final_03.mp3"
+ },
+ "ch1_final_04": {
+  "speaker": "man1",
+  "text": "What?",
+  "file": "audio/voice/ch1_final_04.mp3"
+ },
+ "ch1_final_05": {
+  "speaker": "ryan",
+  "text": "Before her... he will have to kill me.",
+  "file": "audio/voice/ch1_final_05.mp3"
+ }
+}

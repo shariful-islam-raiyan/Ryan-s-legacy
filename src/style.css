@@ -117,3 +117,47 @@ button.on{filter:brightness(1.6);transform:scale(.96)}
   .panel{padding:16px 24px} .panel h1{font-size:32px} .panel h1::after{margin:8px auto 2px}
   #pause .panel button{padding:11px;margin:8px auto} .keys{line-height:1.5}
 }
+
+/* --- Chapter 1 story: menu, objective, dialogue, health --- */
+#story-menu,#story-overlay{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center}
+#story-menu{background:linear-gradient(180deg,rgba(7,20,35,.55),rgba(7,20,35,.88) 78%)}
+#story-overlay{background:rgba(5,12,20,.86)}
+#story-menu .panel,#story-overlay .panel{background:linear-gradient(180deg,rgba(16,44,70,.94),rgba(8,24,40,.96));
+  border:1px solid rgba(232,182,76,.4);border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.65)}
+.menu-kicker{margin:0 0 6px;text-transform:uppercase;letter-spacing:5px;font-size:12px;font-weight:800;color:#e8b64c}
+#story-menu button,#story-overlay button{display:block;width:290px;max-width:82vw;margin:10px auto;padding:14px;font-size:16.5px;
+  font-weight:800;letter-spacing:.6px;border-radius:14px;border:1.5px solid rgba(232,182,76,.85);color:#fff3d6;
+  background:linear-gradient(180deg,rgba(180,128,34,.6),rgba(110,76,16,.6));box-shadow:0 5px 16px rgba(0,0,0,.4)}
+#story-menu button:active,#story-overlay button:active{filter:brightness(1.35)}
+.end-title{text-transform:uppercase}
+#objective{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;
+  max-width:52vw;text-align:center;font-size:clamp(13px,2.3vw,17px);font-weight:800;letter-spacing:.3px;color:#ffe2a0;
+  background:linear-gradient(180deg,rgba(11,34,55,.9),rgba(6,19,32,.9));border:1px solid rgba(232,182,76,.7);
+  border-radius:999px;padding:8px 20px;box-shadow:0 5px 18px rgba(2,10,18,.55);pointer-events:none}
+#objective::before{content:'◆ ';color:#e8b64c}
+#health{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;
+  display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:2px;color:#ffd97a;pointer-events:none;
+  background:rgba(6,19,32,.82);border:1px solid rgba(232,182,76,.5);border-radius:999px;padding:7px 13px}
+#health-bar{width:150px;height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+#health-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#c94f3d,#e8b64c);transition:width .2s}
+#dialogue{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;
+  width:min(760px,92vw);cursor:pointer;padding:16px 22px 12px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(9,28,46,.94),rgba(5,16,28,.96));
+  border:1px solid rgba(232,182,76,.65);box-shadow:0 14px 44px rgba(0,0,0,.65)}
+#dialogue.phone{width:min(460px,88vw);border-radius:26px;border-color:rgba(140,200,235,.7)}
+#dlg-phone{text-align:center;font-size:13px;font-weight:800;letter-spacing:2px;color:#9fd4f2;margin-bottom:8px}
+#dlg-speaker{font-size:12.5px;font-weight:800;letter-spacing:3px;color:#e8b64c;min-height:16px}
+#dlg-speaker.mira{color:#f2a7bb}#dlg-speaker.man1,#dlg-speaker.man2{color:#ff9a7a}#dlg-speaker.officer{color:#9fc2f2}
+#dlg-text{font-size:clamp(16px,2.8vw,20px);line-height:1.45;color:#f4f9fc;margin-top:4px;min-height:52px}
+#dlg-text.narration{font-style:italic;color:#c3dcee}
+#dlg-next{text-align:right;font-size:11.5px;font-weight:700;letter-spacing:1.5px;color:#8fb0c8;margin-top:6px}
+#story-fade{position:fixed;inset:0;z-index:18;background:#03080f;opacity:0;transition:opacity .65s;pointer-events:none}
+@media (max-height:430px){
+  #story-menu .panel,#story-overlay .panel{padding:14px 24px}
+  #story-menu button,#story-overlay button{padding:10px;margin:7px auto;font-size:15px}
+  #dialogue{padding:11px 18px 8px;bottom:10px} #dlg-text{min-height:42px;font-size:16px}
+  #objective{max-width:46vw;padding:6px 14px}
+}
+#dialogue.large #dlg-text{font-size:clamp(19px,3.4vw,24px)}
+#dlg-skip{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.08);color:#9db9cf;
+  border:1px solid rgba(190,220,240,.3);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700}

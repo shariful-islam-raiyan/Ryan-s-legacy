@@ -21,6 +21,9 @@ export function angleDelta(a, b) {
 }
 export function lerpAngle(a, b, t) { return a + angleDelta(a, b) * clamp(t, 0, 1); }
 
+/** Frame-rate-independent exponential smoothing factor for rate k (1/s). */
+export function dampFactor(k, dt) { return 1 - Math.exp(-k * clamp(dt, 0, 0.05)); }
+
 /**
  * Joystick deflection. (dx, dy) = thumb offset from origin in px
  * (screen space: +y down). Returns unit-clamped vector + magnitude 0..1
@@ -41,6 +44,72 @@ export function footSpeed(mag) {
   if (mag <= 0) return 0;
   const WALK = 2.2, RUN = 6.5;
   return mag < 0.65 ? lerp(0.6, WALK, mag / 0.65) : lerp(WALK, RUN, (mag - 0.65) / 0.35);
+}
+
+/**
+ * One on-foot movement step with real acceleration instead of instant speed.
+ * State {vx, vz, heading}; dir is a unit [x, z] wish direction (or [0,0]),
+ * mag the joystick magnitude. Velocity chases the wish velocity as a VECTOR,
+ * so starting ramps up (~0.5 s to full run), stopping plants in ~0.3 s, and
+ * changing direction arcs through the old momentum instead of snapping.
+ * Wish speed is cut when the wish direction fights the current heading
+ * (a running 180 turn slows, plants, then goes), and heading turn rate is
+ * capped, slower at run speed than at a walk. Returns the new state plus
+ * speed (m/s) and turn (signed rad/s, + = turning left) for lean animation.
+ * Pure: does not mutate.
+ */
+export function footStep(st, dir, mag, dt) {
+  dt = clamp(dt, 0, 0.05);
+  let { vx = 0, vz = 0, heading = 0 } = st;
+  const curSpeed = Math.hypot(vx, vz);
+  let wishSpeed = footSpeed(mag);
+  let turn = 0;
+  if (mag > 0 && (dir[0] || dir[1])) {
+    const target = Math.atan2(dir[0], dir[1]);
+    const delta = angleDelta(heading, target);
+    // Facing away from where you want to go: bleed speed while turning.
+    wishSpeed *= 0.30 + 0.70 * clamp((Math.cos(delta) + 0.25) / 1.25, 0, 1);
+    const maxRate = lerp(10.5, 5.2, clamp(curSpeed / 6.5, 0, 1)); // rad/s
+    const step = clamp(delta, -maxRate * dt, maxRate * dt);
+    heading += step;
+    turn = dt > 0 ? step / dt : 0;
+  }
+  const wx = dir[0] * wishSpeed, wz = dir[1] * wishSpeed;
+  // Accelerate a touch slower than we brake: weight going, grip stopping.
+  const k = wishSpeed <= 0 ? 10 : wishSpeed > curSpeed ? 4.6 : 8.5;
+  const f = dampFactor(k, dt);
+  vx += (wx - vx) * f; vz += (wz - vz) * f;
+  if (wishSpeed <= 0 && Math.hypot(vx, vz) < 0.04) { vx = 0; vz = 0; }
+  return { vx, vz, heading, speed: Math.hypot(vx, vz), turn };
+}
+
+/** Steps per second at a ground speed: cadence grows slower than speed, so
+ *  stride length (speed / cadence) lengthens from walk to run like a human. */
+export function gaitCadence(speed) {
+  const s = Math.abs(speed);
+  return s <= 0 ? 0 : clamp(1.5 + s * 0.29, 1.6, 3.45);
+}
+
+/**
+ * Punch timing curve over u = 0..1 of the action. wind = coil amount during
+ * the short wind-up, k = strike extension: fast snap out, brief hold at full
+ * extension, slower recover. Pure so the timing is unit-testable.
+ */
+export function punchCurve(u) {
+  u = clamp(u, 0, 1);
+  if (u < 0.22) return { wind: Math.sin((u / 0.22) * Math.PI / 2), k: 0 };
+  if (u < 0.45) { const t = (u - 0.22) / 0.23; return { wind: 0, k: 1 - (1 - t) ** 3 }; }
+  if (u < 0.58) return { wind: 0, k: 1 };
+  const t = (u - 0.58) / 0.42;
+  return { wind: 0, k: 1 - t * t * (3 - 2 * t) };
+}
+
+/** Hurt-flinch curve over u = 0..1: near-instant snap, long settle. */
+export function hurtCurve(u) {
+  u = clamp(u, 0, 1);
+  if (u < 0.16) { const t = u / 0.16; return 1 - (1 - t) ** 3; }
+  const t = (u - 0.16) / 0.84;
+  return 1 - t * t * (3 - 2 * t);
 }
 
 /**
@@ -124,6 +193,35 @@ export function selectChunks(x, z, chunks, loadedIds, loadR = 170, unloadR = 275
   return { toLoad: toLoad.map((t) => t.id), toUnload };
 }
 
+/**
+ * Terrain height (m). The island is flat y=0 except the NW jungle hill: a
+ * visual ellipsoid in chunk 01, centre (-330,-165), radii 83.6 x 60.8 m,
+ * sphere centre y=-0.4 with y-radius 13.3 (top 12.9) -- measured in
+ * tools/map-fix/REPORT.md, and the trees are grounded on that surface.
+ * Before this the player/car stayed at y=0 and walked INTO the hill mesh.
+ * Exact ellipsoid surface, clamped to the flat island at its rim.
+ */
+export function groundHeight(x, z) {
+  const q = ((x + 330) / 83.6) ** 2 + ((z + 165) / 60.8) ** 2;
+  if (q >= 1) return 0;
+  return Math.max(0, -0.4 + 13.3 * Math.sqrt(1 - q));
+}
+/** Terrain gradient [dh/dx, dh/dz], magnitude capped (rim is near-vertical
+ *  in the ellipsoid maths; the cap is for speed/lean effects, not height). */
+export function groundGradient(x, z) {
+  const e = 1.2;
+  let gx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e);
+  let gz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e);
+  const m = Math.hypot(gx, gz);
+  if (m > 0.85) { gx *= 0.85 / m; gz *= 0.85 / m; }
+  return [gx, gz];
+}
+/** Slope along a unit direction: + = uphill in that direction. */
+export function slopeAlong(x, z, dx, dz) {
+  const [gx, gz] = groundGradient(x, z);
+  return gx * dx + gz * dz;
+}
+
 export const CAR = { maxSpeed: 38, maxReverse: 10, accel: 13, brake: 22, reverseAccel: 8, drag: 0.35, rolling: 1.2, handbrake: 16 };
 
 /**
@@ -131,15 +229,40 @@ export const CAR = { maxSpeed: 38, maxReverse: 10, accel: 13, brake: 22, reverse
  * input {gas 0..1, brake 0..1, steer -1..1 (+1 = right), handbrake bool}.
  * BRAKE first brakes, then reverses once (nearly) stopped — one button,
  * per CONTROLS.md. Steering is speed-sensitive and flips in reverse.
- * Pure: returns a new state, does not mutate.
+ * The state also carries smoothed controls and body motion so the car feels
+ * weighted instead of binary: steer/throttle/brakeIn ramp (steering returns
+ * to centre faster than it applies lock, and applies slower at speed),
+ * pitch dives under braking and squats under power, roll leans out of a
+ * corner, bodyY dips on its suspension — all lightly sprung so they settle
+ * with a hint of overshoot. Extra fields default to 0, so an old
+ * {x,z,heading,speed} state still works. Pure: returns a new state.
  */
 export function carStep(st, input, dt) {
   dt = clamp(dt, 0, 0.05);
   let { x, z, heading, speed } = st;
-  const gas = clamp(input.gas || 0, 0, 1), brake = clamp(input.brake || 0, 0, 1);
-  const steer = clamp(input.steer || 0, -1, 1);
+  const prevSpeed = speed;
+  const gasIn = clamp(input.gas || 0, 0, 1), brakeIn0 = clamp(input.brake || 0, 0, 1);
+  const steerIn = clamp(input.steer || 0, -1, 1);
+  const speedK = clamp(Math.abs(speed) / CAR.maxSpeed, 0, 1);
+
+  // Smoothed controls: pedals ramp in ~0.15 s (no launch jerk), steering
+  // winds on slower the faster you go and self-centres briskly on release.
+  let throttle = st.throttle || 0, brakeIn = st.brakeIn || 0, steer = st.steer || 0;
+  throttle += (gasIn - throttle) * dampFactor(gasIn > throttle ? 7 : 11, dt);
+  brakeIn += (brakeIn0 - brakeIn) * dampFactor(brakeIn0 > brakeIn ? 13 : 11, dt);
+  if (Math.abs(throttle) < 0.01 && !gasIn) throttle = 0;
+  if (Math.abs(brakeIn) < 0.01 && !brakeIn0) brakeIn = 0;
+  const steerRate = steerIn === 0 ? 8.5 : lerp(10, 4.2, speedK);
+  steer += (steerIn - steer) * dampFactor(steerRate, dt);
+  if (Math.abs(steer) < 0.005 && !steerIn) steer = 0;
+  const gas = throttle, brake = brakeIn;
 
   if (gas > 0) speed += CAR.accel * gas * (1 - Math.max(0, speed) / (CAR.maxSpeed * 1.15)) * dt;
+  // Gravity on a slope (input.slope = rise/run along the nose, + uphill):
+  // a hill genuinely slows the climb and helps the descent, capped so the
+  // steep jungle rim cannot fling the car backwards at parking speed.
+  const slope = clamp(input.slope || 0, -0.6, 0.6);
+  if (slope) speed -= 9.8 * slope * 0.62 * dt;
   if (brake > 0) {
     if (speed > 0.4) speed -= CAR.brake * brake * dt;
     else speed -= CAR.reverseAccel * brake * dt;
@@ -157,17 +280,39 @@ export function carStep(st, input, dt) {
   }
   speed = clamp(speed, -CAR.maxReverse, CAR.maxSpeed);
 
+  let headingRate = 0;
   if (Math.abs(speed) > 0.05 && steer !== 0) {
     // Full lock is useful in a car park, dangerous at 130 km/h.
     const authority = lerp(1.15, 0.42, clamp(Math.abs(speed) / CAR.maxSpeed, 0, 1));
     const grip = input.handbrake ? 1.35 : 1;
     // Three.js is right-handed: facing +Z, screen-right is -X, so turning
     // right DECREASES a rotation.y-style heading.
-    heading -= steer * authority * grip * Math.sign(speed) * clamp(Math.abs(speed) / 6, 0, 1) * dt;
+    headingRate = -steer * authority * grip * Math.sign(speed) * clamp(Math.abs(speed) / 6, 0, 1);
+    heading += headingRate * dt;
   }
   const [fx, fz] = forward(heading);
   x += fx * speed * dt; z += fz * speed * dt;
-  return { x, z, heading, speed };
+
+  // Body motion (visual only; the caller applies pitch/roll/bodyY).
+  // accel is smoothed so a collision speed-scrub reads as a dive, not a snap.
+  let accel = st.accel || 0;
+  const rawAccel = dt > 0 ? (speed - prevSpeed) / dt : 0;
+  accel += (clamp(rawAccel, -26, 16) - accel) * dampFactor(6, dt);
+  const spring = (pos, vel, target, stiff, dampK) => {
+    vel += ((target - pos) * stiff - vel * dampK) * dt;
+    return [pos + vel * dt, vel];
+  };
+  // +pitch = nose down (braking dive); -pitch = squat under power.
+  const pitchT = clamp(-accel * 0.0022, -0.026, 0.034);
+  // Roll out of the corner: lateral accel = headingRate * speed.
+  const rollT = clamp(headingRate * speed * 0.0026, -0.038, 0.038);
+  const bodyYT = -0.012 * clamp(Math.abs(accel) / 18, 0, 1)
+    - 0.008 * clamp(Math.abs(rollT) / 0.038, 0, 1);
+  const [pitch, pitchV] = spring(st.pitch || 0, st.pitchV || 0, pitchT, 55, 9);
+  const [roll, rollV] = spring(st.roll || 0, st.rollV || 0, rollT, 45, 8);
+  const [bodyY, bodyYV] = spring(st.bodyY || 0, st.bodyYV || 0, bodyYT, 60, 10);
+  return { x, z, heading, speed, steer, throttle, brakeIn, accel,
+    pitch, pitchV, roll, rollV, bodyY, bodyYV };
 }
 
 /**

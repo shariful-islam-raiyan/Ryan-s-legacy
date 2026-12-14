@@ -205,3 +205,133 @@ fallback, 514 colliders.
 - Licences unchanged and still blocking release: UNKNOWN-licence assets and
   the Sketchfab Standard Chinese market — private only, confirm or replace
   before any sale/release (CREDITS_AND_LICENCES.md). CC-BY credits required.
+
+---
+
+# Chapter 1 integration + final QA (2026-12-14, local only, NOT pushed)
+
+Worker reports: `tools/map-fix/REPORT.md`, `tools/character/REPORT.md`,
+`tools/story/REPORT.md`, `tools/audio/REPORT.md`. This section verifies them
+together; it does not redo their work.
+
+## What was built
+
+- Map grounding: chunks 01–12 re-exported Y-only (trunk-based tree grounding
+  incl. the visual NW hill, bushes, Ryan's house lowered 0.81 m so fence/stair
+  walkway meet ground, 19 beach-umbrella poles restored). Base 00, layout/XZ,
+  colliders unchanged. Map GLBs 84,629,960 bytes, +15,063 drawn triangles.
+- Blender characters: Ryan, Mira, gang1/2/3, police (6 GLBs, 5,293,472 bytes,
+  ~28–33k triangles each), rigid pivot rig animated in Three.js, capsule
+  fallback. Poses idle/talk/phone/smoke/sit/drive/fight/hurt/down/sleep.
+- Story: title menu (Story/Continue/Free Roam), 24-step Chapter 1 on the
+  founder plot, objectives/minimap marker, dialogue UI, two 4-enemy fights,
+  scripted chase, checkpoints, daylight moods, mute/subtitle settings.
+- Audio/icon: 5 original procedural music loops, 21 SFX, generated voice for
+  all 101 dialogue lines; confirmed first-version icon installed as launcher,
+  round, adaptive foreground (5 densities) + 11 splashes.
+
+## Tests, build, sizes (exact, this run)
+
+- `npm test`: **16/16 pass, 0 fail** (10 logic + 6 story).
+- `node tools/audio/test_audio.mjs`: PASS (11 plays, 101 voice lines).
+- `npm run build`: pass, 15 modules; JS index 823.57 kB (gzip 221.83 kB),
+  audio chunk 6.22 kB, CSS 11.92 kB.
+- `dist/` **100,672,269 bytes / 154 files** (96.0 MiB); `public/`
+  **99,827,525 / 150** (map 84,667,190, audio 9,717,071, models 5,443,264).
+  Project excluding `node_modules`: 317,371,495 bytes / 512 files; excluding
+  `node_modules` and `dist`: 216,699,226 / 358 (includes 85,437,277 bytes of
+  stale Capacitor-copied `android/app/src/main/assets`, which CI regenerates
+  with `npx cap sync android` and .gitignore excludes).
+
+## Cross-checks
+
+- Dialogue/voice: 101 lines / 15 scenes; voice manifest exactly 101 entries,
+  0 missing, 0 extra, 0 text/speaker mismatches, every MP3 present (>1 kB);
+  `dist` contains 101 voice + 5 music + 21 SFX files.
+- Audio contract: story calls initAudio/playMusic/sfx/speakLine/setMuted —
+  all exported. Moods used menu/roam/tension/fight/sad = the 5 music files;
+  SFX called phone/ui/sting/punch, all resolved (aliases for phone/ui).
+- Characters: `buildCharacter`/`buildNPC`/`buildFallbackCar` present; story
+  kinds mira/police/gang1/gang2/gang3 all real variants; dialogue poses
+  sleep/phone/talk/hurt/smoke and story poses idle/talk/fight/down/hurt all
+  implemented in `character.js`. All 6 GLBs requested in every headless run.
+- Icon: source is the confirmed
+  `media-generation-ryans-legacy-icon-new-backgrou-0-4a060d90-eed8-49c9-8668-7a504d28c64d.webp`
+  (hard-coded in `tools/audio/make_icon.py`); 1024 master mean absolute pixel
+  difference vs source 0.08/255, xxxhdpi launcher 0.2; 15 mipmap + 11 splash
+  PNGs at the documented sizes; AndroidManifest icon/roundIcon and styles
+  splash point at them. No XML change was needed.
+- Map: base 00 + chunks 01–12 all present at exactly the manifest byte sizes,
+  colliders.json present (514 colliders at runtime), car GLB 149,792 bytes.
+
+## Headless run of the built game (SwiftShader 800x360)
+
+`qa/chapter1-integration.mjs` -> `qa/chapter1-integration.json`. Four flows,
+**zero console errors, zero page errors, zero failed/4xx-5xx requests, zero
+warnings** in all four; ready=true, no car fallback, no failed chunks:
+
+1. Menu -> clicked Story: step `wake`, first dialogue line on screen,
+   chunk 03, menu/sad music + phone ring + `ch1_wake_01.mp3` requested.
+2. Cafe dialogue (`?story=cafe`): step `coffee`, "You came." -> J ->
+   "You called.", chunks 07/08/10/11, sad music + coffee_01/02 voice.
+3. Fight (`?story=fight`): step `cafe_fight`, 4 enemies, Ryan 100 HP,
+   fight music + sting + punch requested after K.
+4. Jungle/house (`?story=off`, QA teleport -406,242): chunk 03, player there.
+
+**One small integration bug found and fixed** (`src/story.js` only): the audio
+module loads async, so boot-time requests were dropped — first run had no
+`menu.ogg`, no `ch1_coffee_01.mp3`, no fight music/sting. Story now remembers
+the latest pending mood/line/SFX and replays them when audio arrives (pending
+line cleared if the scene ends first). Rebuilt, 16/16 tests, and the rerun
+above shows all of those requests. No other code was changed in this QA.
+
+## Screenshots
+
+`qa/chapter1-contact-sheet.png` (1520x1828, labelled): Ryan close-up, cast,
+jungle ground, house stairs, title menu, cafe dialogue, cafe fight, confirmed
+icon/splash — from the workers' existing real renders, visually inspected.
+FPS numbers visible in game shots are SwiftShader, not a phone.
+
+## Honest limits
+
+- Stylised, **not photoreal and not GTA 6/AAA**: simplified low-poly map,
+  painted-face code-built characters (not exact likenesses), rigid pivots, no
+  cloth/hair/facial animation, staged dialogue not cinematics, no crowd/
+  traffic/ambient NPCs, coffee at the cafe front, one scripted chase road.
+- **Phone FPS, touch, APK and on-device audio are untested.** City chunks plus
+  43–60 meshes per character are the performance risk; first phone test
+  should go to the cafe. Full human playthrough/driving route untested.
+- Voice is **AI-generated English only**, even delivery, narration voiced;
+  verified by files/requests, not listened to here. Music/SFX are synthesized
+  underscore/foley, not recordings.
+- Gameplay ground is still **flat y=0**: vegetation sits on the visual NW
+  hill, but player/car hill height and collision are not implemented; trees/
+  props/water do not collide. Simplified foliage shards visible up close.
+- **Icon car badge**: a real manufacturer's round badge (bonnet + wheel hub)
+  and recognisable grille are visible in the confirmed icon — remove/replace
+  before any public/commercial release, Play listing or ads. Map asset
+  licences in CREDITS_AND_LICENCES.md also still block release.
+- **Repo is still public and these Chapter 1 changes are NOT pushed.** No
+  git repository exists in this local folder; nothing was pushed in this QA.
+
+## Changed/new file groups a future push would need (not pushed)
+
+Gameplay-required text: `index.html`, `src/main.js`, `src/style.css`,
+`src/story.js`, `src/dialogue.js`, `src/audio.js`, `src/character.js`,
+`tests/story.test.js`, `public/map/manifest.json`,
+`public/audio/voice-manifest.json` (10 files), plus `QA_REPORT.md`.
+Gameplay-required binary: `public/map/01_*.glb` … `12_*.glb` (12,
+83,523,532 B; 00 and colliders unchanged), `public/models/characters/*.glb`
+(6, 5,293,472 B), `public/audio/voice/*.mp3` (101, 7,602,486 B),
+`public/audio/music/*.ogg` (5, 1,532,769 B), `public/audio/sfx/*.ogg` (21,
+567,477 B), Android icon/splash PNGs under `android/app/src/main/res/`
+(26, 7,493,160 B).
+Source/QA (push if keeping rebuildability, not needed by the APK): text
+`tools/map-fix/*` scripts+REPORT+grounding-log, `tools/character/*`
+scripts/JSON/REPORT, `tools/audio/*` scripts+REPORT, `tools/story/REPORT.md`
+(23 files, 1,855,001 B), `qa/chapter1-integration.mjs` + `.json`; binary
+`tools/character/textures/*.png` (42) + `tools/audio/icon-master.png`
+(43, 5,537,730 B), new `qa/*.png` (17, 8,792,679 B, incl. contact sheet).
+Exclude: `dist/`, `node_modules/`, stale `android/app/src/main/assets/`
+(CI `cap sync` regenerates it). CI already runs test+build+cap sync+APK, so
+no workflow change is needed.
