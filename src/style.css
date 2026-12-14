@@ -161,3 +161,18 @@ button.on{filter:brightness(1.6);transform:scale(.96)}
 #dialogue.large #dlg-text{font-size:clamp(19px,3.4vw,24px)}
 #dlg-skip{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.08);color:#9db9cf;
   border:1px solid rgba(190,220,240,.3);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:700}
+
+/* --- Automatic scenes (2026-12-14): letterbox, subtitles, no touch UI --- */
+#letterbox{position:fixed;inset:0;z-index:12;pointer-events:none}
+#letterbox div{position:absolute;left:0;right:0;height:7.5vh;background:#02060c}
+#letterbox div:first-child{top:0}#letterbox div:last-child{bottom:0}
+body.in-scene #hud,body.in-scene #objective,body.in-scene #health{display:none!important}
+#dialogue{background:linear-gradient(180deg,rgba(4,12,20,.62),rgba(4,12,20,.88));
+  border:none;border-radius:14px;box-shadow:none;text-align:center;cursor:default;
+  bottom:calc(9vh + env(safe-area-inset-bottom));width:min(820px,94vw);padding:10px 22px 12px}
+#dialogue.phone{width:min(520px,90vw);bottom:calc(16px + env(safe-area-inset-bottom));
+  border:1px solid rgba(140,200,235,.55);border-radius:22px}
+#dlg-speaker{font-size:11.5px}
+#dlg-text{min-height:0;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6)}
+#stats.dev-only{display:none}
+#dialogue{padding:7px 20px 9px;background:linear-gradient(180deg,rgba(4,12,20,.45),rgba(4,12,20,.82))}

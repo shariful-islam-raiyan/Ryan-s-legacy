@@ -7,9 +7,11 @@ import {
   clamp, lerp, forward, lerpAngle, joystickVector, footStep, dampFactor,
   resolveCollisions, clampToBounds, selectChunks, boundsDistance,
   carStep, forwardAxisOffset, groundHeight, groundGradient, slopeAlong,
+  buildColliderIndex, queryColliders, resolveSolid, isLand,
 } from './logic.js';
 import * as characterModule from './character.js';
 import { createStory } from './story.js';
+import { createAmbient } from './ambient.js';
 const { buildCharacter, buildFallbackCar } = characterModule;
 
 // Ryan's Legacy — Chapter 1 story mode + free roam (src/story.js).
@@ -44,8 +46,41 @@ const S = {
   hitT: 0, hurtT: 0, dodgeT: 0, dodgeVel: null, toast: '', toastUntil: 0, dayDim: 1,
   fps: 0, time: 0, autoDrive: params.get('auto') === 'drive',
   loaded: new Map(), loadingIds: new Set(), failedIds: new Set(),
+  sceneY: null, vehicles: [], activeVehicle: null, solidIndex: null,
+  chunkSolids: new Map(), takenVehicles: new Set(), landTris: [],
 };
 window.__game = { ready: false, state: S, version: 'mobile-test-1' };
+// Ryan's own car keeps its identity while S.car points at whichever car is
+// being driven (his, or any parked city car he gets into).
+const ownVehicle = Object.assign(S.car, { id: 'ryan', own: true, w: 1.95, d: 4.6, baseY: 0 });
+S.vehicles.push(ownVehicle);
+let ambient = null;
+function rebuildSolidIndex() {
+  const boxes = [...S.colliders], circles = [];
+  for (const c of S.chunkSolids.values()) { boxes.push(...c.boxes); circles.push(...c.circles); }
+  S.solidIndex = buildColliderIndex(boxes, circles);
+}
+/** Everything solid at a point: buildings, tree trunks, poles, props,
+ *  parked/driven cars, story cars, traffic, and people. One entry point
+ *  for Ryan, driving, enemies and exits, so nothing can walk through a
+ *  tree or a car again (founder playtest 2026-12-14). */
+function resolveSolidAt(x, z, r, opts = {}) {
+  const q = queryColliders(S.solidIndex, x, z, r + 2.5);
+  const boxes = [...q.boxes];
+  for (const v of S.vehicles) {
+    if (v === opts.skipVehicle) continue;
+    if (Math.abs(v.x - x) < 8 && Math.abs(v.z - z) < 8)
+      boxes.push({ x: v.x, z: v.z, w: v.w || 1.9, d: v.d || 4.5, ry: v.heading });
+  }
+  if (story) boxes.push(...story.solidBoxes().filter((b) => Math.abs(b.x - x) < 8 && Math.abs(b.z - z) < 8));
+  if (ambient) boxes.push(...ambient.solidBoxes().filter((b) => Math.abs(b.x - x) < 8 && Math.abs(b.z - z) < 8));
+  const circles = [...q.circles];
+  if (!opts.skipPeople) {
+    if (story) circles.push(...story.solidCircles());
+    if (ambient) circles.push(...ambient.solidCircles());
+  }
+  return resolveSolid(x, z, r, boxes, circles);
+}
 
 function setProgress(pct, text) {
   $('bar-fill').style.width = `${clamp(pct, 2, 100)}%`;
@@ -375,7 +410,7 @@ const headGlow = (() => {
   sp.scale.set(2.6, 1.5, 1); scene.add(sp); return sp;
 })();
 function updateHeadlight() {
-  const k = clamp((0.88 - S.dayDim) / 0.55, 0, 1);
+  const k = S.mode === 'car' ? clamp((0.88 - S.dayDim) / 0.55, 0, 1) : 0;
   headlight.intensity = k * 420;
   headGlow.material.opacity = k * 0.85;
   if (!k) return;
@@ -857,10 +892,91 @@ function wallDetail(m) {
   };
   m.customProgramCacheKey = () => 'rl-wall-detail';
 }
+
+// Solid world derived from the chunk itself (2026-12-14): the map ships
+// building footprints only, so Ryan walked through every tree and car.
+// Named groups give trees/props/parked cars exactly; instanced batches
+// (jungle trees, palms, street lights, umbrellas, instanced cars) are
+// classified by their real world bounds — tall, grounded, not huge — so
+// windows, awnings, decals and roofs never become invisible walls.
+function extractSolids(root) {
+  const boxes = [], circles = [], vehicleNodes = [];
+  const seen = new Map();
+  const addCircle = (x, z, r) => {
+    const k = `${Math.round(x / 0.9)},${Math.round(z / 0.9)}`;
+    if (seen.has(k)) return;
+    seen.set(k, 1); circles.push({ x, z, r });
+  };
+  const hasAncestor = (o, re) => { let a = o.parent; while (a) { if (re.test(a.name || '')) return true; a = a.parent; } return false; };
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    const name = o.name || '';
+    if (/^RL_(car\d|police_vehicle)/.test(name) && !hasAncestor(o, /^RL_(car|police)/)) {
+      vehicleNodes.push(o);
+      o.traverse((m) => { m.userData.inVehicle = true; });
+      return;
+    }
+    if (/^RL_(tree|palm)/.test(name) && !hasAncestor(o, /^RL_(tree|palm)/)) {
+      const bb = new THREE.Box3().setFromObject(o);
+      if (bb.max.y - bb.min.y > 2) addCircle((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2, 0.45);
+      return;
+    }
+    if (/^RL_(traffic_light|street_bin|cafe_table)/.test(name)) {
+      const bb = new THREE.Box3().setFromObject(o);
+      addCircle((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2,
+        /cafe_table/.test(name) ? 0.62 : 0.3);
+      return;
+    }
+    if (/^RL_cafe_shop/.test(name)) {
+      // The cafe building itself is missing from colliders.json.
+      const bb = new THREE.Box3().setFromObject(o);
+      const w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z;
+      if (w > 3 && w < 34 && d > 3 && d < 34)
+        boxes.push({ x: (bb.min.x + bb.max.x) / 2, z: (bb.min.z + bb.max.z) / 2, w, d, ry: 0, cafe: true });
+    }
+  });
+  const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isInstancedMesh || !o.geometry) return;
+    const mats = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => m?.name || '').join(' ');
+    if (/wheel/i.test(mats)) return;
+    o.geometry.computeBoundingBox();
+    const b = o.geometry.boundingBox;
+    const corners = [];
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y])
+      for (const z of [b.min.z, b.max.z]) corners.push([x, y, z]);
+    const isCar = /car/i.test(mats);
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld);
+      let mnx = 1e9, mny = 1e9, mnz = 1e9, mxx = -1e9, mxy = -1e9, mxz = -1e9;
+      for (const c of corners) {
+        v.set(c[0], c[1], c[2]).applyMatrix4(m4);
+        mnx = Math.min(mnx, v.x); mxx = Math.max(mxx, v.x);
+        mny = Math.min(mny, v.y); mxy = Math.max(mxy, v.y);
+        mnz = Math.min(mnz, v.z); mxz = Math.max(mxz, v.z);
+      }
+      const cx = (mnx + mxx) / 2, cz = (mnz + mxz) / 2;
+      const h = mxy - mny, fx = mxx - mnx, fz = mxz - mnz;
+      if (!Number.isFinite(cx + cz + h)) continue;
+      if (isCar && h > 0.7 && h < 2.4 && Math.max(fx, fz) > 2.4) {
+        const e = m4.elements;
+        boxes.push({ x: cx, z: cz, w: clamp(Math.min(fx, fz), 1.5, 2.2),
+          d: clamp(Math.max(fx, fz), 3.4, 5.2), ry: Math.atan2(e[8], e[10]) });
+        continue;
+      }
+      const gy = groundHeight(cx, cz);
+      if (h < 2.1 || mny > gy + 1.1 || mny < gy - 2.5) continue; // decals, awnings, windows, roofs
+      if (Math.max(fx, fz) > 11 || Math.min(fx, fz) < 0.05) continue; // structures / cards edge-on
+      addCircle(cx, cz, Math.max(fx, fz) <= 1.4 ? clamp(Math.max(fx, fz) / 2, 0.13, 0.4) : 0.38);
+    }
+  });
+  return { boxes, circles, vehicleNodes };
+}
 function prepareMap(root, cast = true) {
   const discSpots = [];
   const cullables = [];
   root.updateMatrixWorld(true);
+  if (cast) root.userData.solids = extractSolids(root);
   root.traverse((o) => {
     if (!o.isMesh) return;
     o.receiveShadow = true;
@@ -924,7 +1040,7 @@ function prepareMap(root, cast = true) {
   // of the ~350 draws per chunk and invisible past ~150 m in fog. Buildings
   // and ground (large bbox) always draw. Toggled in updateStreaming.
   root.traverse((o) => {
-    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.boundingBox) return;
+    if (!o.isMesh || o.isInstancedMesh || o.userData.inVehicle || !o.geometry?.boundingBox) return;
     const bb = o.geometry.boundingBox;
     const size = new THREE.Vector3(); bb.getSize(size);
     const scale = new THREE.Vector3(); o.getWorldScale(scale);
@@ -956,6 +1072,32 @@ function disposeGroup(root) {
   root.removeFromParent();
 }
 
+
+// Parked city cars are real, separable named groups in the chunks
+// (RL_car*/RL_police_vehicle*), so they are genuinely drivable — no fake
+// replacement cars. Driving one detaches it from its chunk so streaming
+// can never delete the car under Ryan; a reloaded chunk hides its copy.
+const MAP_CAR_NOSE = 0; // verified in QA renders: model nose is local +Z
+function registerMapVehicle(node, chunkId) {
+  if (S.takenVehicles.has(node.name) || S.vehicles.some((v) => v.id === node.name)) {
+    node.visible = false; return;
+  }
+  const bb = new THREE.Box3().setFromObject(node);
+  const span = [bb.max.x - bb.min.x, bb.max.z - bb.min.z];
+  S.vehicles.push({
+    id: node.name, chunkId, group: node, own: false,
+    x: node.position.x, z: node.position.z, baseY: node.position.y,
+    heading: node.rotation.y + MAP_CAR_NOSE, yawOffset: -MAP_CAR_NOSE,
+    speed: 0, w: 1.9, d: clamp(Math.max(...span) + 0.5, 4.0, 5.1),
+    label: /police/.test(node.name) ? 'police car' : 'car',
+  });
+}
+function unregisterChunk(chunkId) {
+  S.vehicles = S.vehicles.filter((v) => v.chunkId !== chunkId || S.takenVehicles.has(v.id));
+  S.chunkSolids.delete(chunkId);
+  rebuildSolidIndex();
+}
+
 async function loadChunk(meta) {
   if (S.loaded.has(meta.id) || S.loadingIds.has(meta.id)) return;
   S.loadingIds.add(meta.id);
@@ -963,6 +1105,11 @@ async function loadChunk(meta) {
     const g = prepareMap(await loadGLB(manifestUrl(meta.file)));
     scene.add(g);
     S.loaded.set(meta.id, g);
+    if (g.userData.solids) {
+      S.chunkSolids.set(meta.id, g.userData.solids);
+      for (const node of g.userData.solids.vehicleNodes) registerMapVehicle(node, meta.id);
+      rebuildSolidIndex();
+    }
   } catch (err) {
     console.warn('[chunks] failed', meta.id, meta.file, err);
     S.failedIds.add(meta.id); // don't hammer a missing file every 0.4 s
@@ -979,7 +1126,7 @@ function updateStreaming(dt) {
   const chunks = S.manifest.chunks || [];
   const have = new Set([...S.loaded.keys(), ...S.loadingIds]);
   const { toLoad, toUnload } = selectChunks(p.x, p.z, chunks, have, q.loadR, q.unloadR);
-  for (const id of toUnload) { const g = S.loaded.get(id); if (g) { disposeGroup(g); S.loaded.delete(id); } }
+  for (const id of toUnload) { const g = S.loaded.get(id); if (g) { unregisterChunk(id); disposeGroup(g); S.loaded.delete(id); } }
   // Hide small props beyond fog-useful distance (see prepareMap).
   // Tiered by size (pass 4): a 2 m prop is sub-pixel past ~90 m on a phone
   // even though fog would let a building show at 235 m. Biggest draw-call
@@ -1097,20 +1244,33 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && S.r
 const near = (ax, az, bx, bz, r) => Math.hypot(ax - bx, az - bz) <= r;
 function toast(text, secs = 2.6) { S.toast = text; S.toastUntil = S.time + secs; }
 
+function nearestVehicle(maxD = 3.6) {
+  let best = null, bd = maxD;
+  for (const v of S.vehicles) {
+    const d = Math.hypot(v.x - S.player.x, v.z - S.player.z);
+    if (d < bd) { bd = d; best = v; }
+  }
+  return best;
+}
 function doAction() {
   if (!S.ready || S.paused) return;
-  if (story?.onAction()) return;
   if (story?.controlsLocked || story?.menuOpen) return;
   if (S.mode === 'car') {
     if (Math.abs(S.car.speed) < 1.2) exitCar();
     else toast('Stop the car first');
     return;
   }
-  if (near(S.player.x, S.player.z, S.car.x, S.car.z, 3.4)) enterCar();
+  const v = nearestVehicle();
+  if (v) enterCar(v);
   else if (near(S.player.x, S.player.z, S.cafe[0], S.cafe[1], 9))
     toast("Mira's Cafe", 2.4);
 }
-function enterCar() {
+function enterCar(veh = ownVehicle) {
+  if (!veh.own && veh.group && !S.takenVehicles.has(veh.id)) {
+    scene.attach(veh.group); // streaming must never delete the driven car
+    S.takenVehicles.add(veh.id);
+  }
+  S.activeVehicle = veh; S.car = veh;
   S.mode = 'car'; S.car.speed = 0; S.car.steer = 0; S.car.throttle = 0; S.car.brakeIn = 0;
   footVel = { vx: 0, vz: 0 }; footAccel = 0;
   joy = null; $('joy').classList.add('hidden');
@@ -1120,20 +1280,32 @@ function enterCar() {
   $('speedo').classList.remove('hidden');
   S.camYaw = S.car.heading;
   S.camPitch = Math.min(S.camPitch, 0.24); // lower chase view: less roof in frame leaving the carport
-  toast('GAS drive · BRAKE stop / reverse'); // short: the pill must not truncate on a phone
+  story?.sfx?.('door'); story?.sfx?.('engine_start');
+  toast(veh.own ? 'GAS drive · BRAKE stop / reverse' : 'GAS drive · BRAKE stop / reverse');
 }
 function exitCar() {
-  const [rx, rz] = [-Math.cos(S.car.heading), Math.sin(S.car.heading)]; // car right
-  let p = { x: S.car.x + rx * 2.0, z: S.car.z + rz * 2.0 };
-  p = resolveCollisions(p.x, p.z, 0.38, S.colliders);
-  p = clampToBounds(p.x, p.z, S.bounds);
-  Object.assign(S.player, { x: p.x, z: p.z, heading: S.car.heading, speed: 0 });
+  const veh = S.activeVehicle || ownVehicle;
+  // Try both sides and take the first spot that is actually clear, so Ryan
+  // never steps out inside a wall, a tree or another car.
+  let placed = null;
+  for (const side of [1, -1]) {
+    const [rx, rz] = [-Math.cos(veh.heading) * side, Math.sin(veh.heading) * side];
+    const want = { x: veh.x + rx * 2.1, z: veh.z + rz * 2.1 };
+    const q = resolveSolidAt(want.x, want.z, 0.38);
+    if (Math.hypot(q.x - want.x, q.z - want.z) < 0.7) { placed = q; break; }
+    placed = placed || q;
+  }
+  const p = clampToBounds(placed.x, placed.z, S.bounds);
+  Object.assign(S.player, { x: p.x, z: p.z, heading: veh.heading, speed: 0 });
+  veh.speed = 0;
+  S.activeVehicle = null; S.car = ownVehicle;
   footVel = { vx: 0, vz: 0 }; footAccel = 0;
   S.mode = 'foot'; S.autoDrive = false;
   ryan.group.visible = true;
   $('foot-buttons').classList.remove('hidden');
   $('car-buttons').classList.add('hidden');
   $('speedo').classList.add('hidden');
+  story?.sfx?.('door');
 }
 function doHit() { if (!S.ready || S.paused || story?.controlsLocked || story?.menuOpen) return;
   if (S.mode === 'foot' && S.hitT <= 0) { S.hitT = 1; story?.onHit(); } }
@@ -1188,13 +1360,18 @@ function updateFoot(dt) {
   let vx = step.vx, vz = step.vz;
   if (S.dodgeT > 0 && S.dodgeVel) { vx += S.dodgeVel.x * S.dodgeT; vz += S.dodgeVel.z * S.dodgeT; }
   const wantX = S.player.x + vx * dt, wantZ = S.player.z + vz * dt;
-  let p = resolveCollisions(wantX, wantZ, 0.38, S.colliders);
+  let p = resolveSolidAt(wantX, wantZ, 0.38);
   p = clampToBounds(p.x, p.z, S.bounds);
   // Ran into a wall: bleed the stored velocity so he does not keep grinding
   // at full speed into it (tangential slide still works via the push-out).
   const moved = Math.hypot(p.x - S.player.x, p.z - S.player.z);
   const wanted = Math.hypot(wantX - S.player.x, wantZ - S.player.z);
   if (wanted > 1e-4 && moved < wanted * 0.35) { footVel.vx *= 0.45; footVel.vz *= 0.45; }
+  if (!isLand(p.x, p.z, S.landTris)) { // shoreline: slide along it, never walk on sea
+    if (isLand(p.x, S.player.z, S.landTris)) p = { x: p.x, z: S.player.z };
+    else if (isLand(S.player.x, p.z, S.landTris)) p = { x: S.player.x, z: p.z };
+    else p = { x: S.player.x, z: S.player.z };
+  }
   S.player.x = p.x; S.player.z = p.z;
   S.hitT = Math.max(0, S.hitT - dt / 0.38);
   S.hurtT = Math.max(0, S.hurtT - dt / 0.42);
@@ -1212,7 +1389,8 @@ function updateFoot(dt) {
   ryan.group.rotation.x = -Math.atan(slopeAlong(p.x, p.z, fx2, fz2)) * 0.45;
   ryan.group.rotation.z = Math.atan(slopeAlong(p.x, p.z, -fz2, fx2)) * 0.35;
   ryan.animate({ speed: S.player.speed, dt, hitT: S.hitT, hurtT: S.hurtT, dodgeT: S.dodgeT,
-    turn: step.turn, accel: footAccel, time: S.time, pose: story?.pose });
+    turn: step.turn, accel: footAccel, time: S.time,
+    pose: S.player.speed > 0.7 ? undefined : story?.pose });
 }
 
 function updateCar(dt) {
@@ -1228,17 +1406,24 @@ function updateCar(dt) {
   input.slope = slopeAlong(S.car.x, S.car.z, cfx, cfz) * Math.sign(S.car.speed || 1);
   S.carBraking = !!input.brake && S.car.speed > 0.4;
   S.carHand = !!input.handbrake; S.carGas = !!input.gas;
-  S.car = carStep(S.car, input, dt);
-  // Two collision circles (nose / tail) so a long car cannot clip a corner.
-  const [fx, fz] = forward(S.car.heading);
-  let hit = false;
-  for (const off of [1.35, -1.35, 0]) {
-    const cx = S.car.x + fx * off, cz = S.car.z + fz * off;
-    const r = resolveCollisions(cx, cz, off === 0 ? 1.05 : 0.95, S.colliders);
-    if (r.hit) { S.car.x += r.x - cx; S.car.z += r.z - cz; hit = true; }
+  // Substep so a fast car cannot tunnel through a trunk between frames.
+  const steps = Math.max(1, Math.ceil(Math.abs(S.car.speed) * dt / 0.55));
+  let hitWorld = false;
+  for (let i = 0; i < steps; i++) {
+    const prevX = S.car.x, prevZ = S.car.z;
+    Object.assign(S.car, carStep(S.car, input, dt / steps));
+    if (!isLand(S.car.x, S.car.z, S.landTris)) { S.car.x = prevX; S.car.z = prevZ; hitWorld = true; break; }
+    const [sfx2, sfz2] = forward(S.car.heading);
+    for (const off of [1.35, -1.35, 0]) {
+      const cx = S.car.x + sfx2 * off, cz = S.car.z + sfz2 * off;
+      const r = resolveSolidAt(cx, cz, off === 0 ? 1.0 : 0.92, { skipVehicle: S.activeVehicle });
+      if (r.hit) { S.car.x += r.x - cx; S.car.z += r.z - cz; hitWorld = true; }
+    }
+    if (hitWorld) break;
   }
-  if (hit) { if (Math.abs(before.speed) > 6) camShake = Math.min(0.5, Math.abs(before.speed) * 0.016);
-    S.car.speed *= Math.abs(before.speed) > 8 ? 0.25 : 0.55; } // scrub speed, don't bounce
+  const hit = hitWorld; // nose/centre/tail circles vs the solid world, above
+  if (hit) { if (Math.abs(before.speed) > 6) { camShake = Math.min(0.5, Math.abs(before.speed) * 0.016); story?.sfx?.('punch_heavy'); }
+    S.car.speed *= Math.abs(before.speed) > 8 ? 0.18 : 0.45; } // scrub speed, don't bounce
   const c = clampToBounds(S.car.x, S.car.z, S.bounds);
   if (c.x !== S.car.x || c.z !== S.car.z) S.car.speed *= 0.5;
   S.car.x = c.x; S.car.z = c.z;
@@ -1266,12 +1451,12 @@ const damp = (k, dt) => 1 - Math.exp(-k * dt);
 // the safe direction on a phone.
 function keepCameraClear(pos, p) {
   const baseY = groundHeight(p.x, p.z) + 1.7;
-  if (!resolveCollisions(pos.x, pos.z, 0.5, S.colliders).hit) return;
+  if (!resolveCollisions(pos.x, pos.z, 0.5, queryColliders(S.solidIndex, pos.x, pos.z, 3).boxes).hit) return;
   for (const t of [0.82, 0.68, 0.55, 0.43, 0.32, 0.22, 0.14]) {
     const x = p.x + (pos.x - p.x) * t, z = p.z + (pos.z - p.z) * t;
     // Lower with the pull-in too, or a blocked camera ends up hovering over
     // the carport roof looking at shingles instead of the car.
-    if (!resolveCollisions(x, z, 0.5, S.colliders).hit) {
+    if (!resolveCollisions(x, z, 0.5, queryColliders(S.solidIndex, x, z, 3).boxes).hit) {
       pos.x = x; pos.z = z; pos.y = baseY + (pos.y - baseY) * t; return;
     }
   }
@@ -1281,6 +1466,7 @@ function updateCamera(dt) {
   if (story?.cam) { const c = story.cam; // staged dialogue framing
     camGoal.set(c.x, c.y, c.z); lookGoal.set(c.lx, c.ly, c.lz);
     if (!camInit) { camPos.copy(camGoal); lookPos.copy(lookGoal); camInit = true; }
+    if (Math.abs(camera.fov - 46) > 0.05) { camera.fov = lerp(camera.fov, 46, damp(4, dt)); camera.updateProjectionMatrix(); }
     camPos.lerp(camGoal, damp(3.5, dt)); lookPos.lerp(lookGoal, damp(5, dt));
     camera.position.copy(camPos); camera.lookAt(lookPos);
     followSky(S.player.x, S.player.z); return; }
@@ -1288,7 +1474,7 @@ function updateCamera(dt) {
   const p = inCar ? S.car : S.player;
   const speedK = inCar ? clamp(Math.abs(S.car.speed) / 38, 0, 1) : 0;
   const runK = inCar ? 0 : clamp((S.player.speed - 2.4) / 4.1, 0, 1);
-  const wantDist = inCar ? lerp(8.2, 13.5, speedK) : lerp(6.4, 7.1, runK);
+  const wantDist = inCar ? lerp(7.6, 11.8, speedK) : lerp(5.4, 6.2, runK);
   // Pull back slowly, come back in quicker: lag sells speed, delay annoys.
   S.camDist = lerp(S.camDist, wantDist, damp(wantDist > S.camDist ? 1.9 : 3.2, dt));
   // Speed feel: FOV opens with speed (car 62 -> 73, run 62 -> 65), eased
@@ -1344,13 +1530,14 @@ function followSky(x, z) {
 function updatePrompt() {
   let text = '', label = 'ACTION';
   if (S.mode === 'car') {
-    text = Math.abs(S.car.speed) < 1.2 ? 'Tap Get Out — leave the car' : '';
-  } else if (near(S.player.x, S.player.z, S.car.x, S.car.z, 3.4)) {
-    label = 'Car'; text = 'Tap ACTION — Get in your car';
+    text = Math.abs(S.car.speed) < 1.2 ? 'Tap Get Out' : '';
+  } else if (nearestVehicle()) {
+    const v = nearestVehicle();
+    label = 'Car'; text = v.own ? 'Tap ACTION — Get in your car' : `Tap ACTION — Drive this ${v.label || 'car'}`;
   } else if (near(S.player.x, S.player.z, S.cafe[0], S.cafe[1], 9)) {
     label = 'Cafe'; text = "Mira's Cafe";
   } else if (S.time < 14 && !story?.active) {
-    text = 'Left thumb to walk · push far to run';
+    text = 'Left thumb: walk · push far: run';
   }
   if (S.time < S.toastUntil) text = S.toast;
   $('prompt').textContent = text;
@@ -1395,14 +1582,18 @@ function drawMinimap() {
   dot(S.cafe[0], S.cafe[1], '#e8b64c', 5.5);
   mm.fillStyle = '#2a1c04'; mm.font = '800 8.5px sans-serif';
   mm.fillText('M', X(S.cafe[0]), Y(S.cafe[1]) + 3);
-  if (S.mode !== 'car') dot(S.car.x, S.car.z, '#57d7e8', 3.5);
+  dot(-424.5, 251, '#dfe9f2', 3.2); // Ryan's house
+  if (!(S.mode === 'car' && S.activeVehicle?.own)) dot(ownVehicle.x, ownVehicle.z, '#57d7e8', 3.5);
   const p = S.mode === 'car' ? S.car : S.player;
   const a = Math.atan2(Math.cos(p.heading), Math.sin(p.heading));
   mm.save(); mm.translate(X(p.x), Y(p.z)); mm.rotate(a);
   mm.fillStyle = '#fff'; mm.strokeStyle = '#071423'; mm.lineWidth = 1.4;
   mm.beginPath(); mm.moveTo(8.5, 0); mm.lineTo(-5.5, 5); mm.lineTo(-3, 0); mm.lineTo(-5.5, -5); mm.closePath();
   mm.fill(); mm.stroke(); mm.restore();
-  if (story?.active && story.marker) { // pulsing story objective
+  if (story?.active && story.marker) { // route line + pulsing story objective
+    mm.strokeStyle = 'rgba(255,217,122,.85)'; mm.lineWidth = 1.8; mm.setLineDash([4, 3]);
+    mm.beginPath(); mm.moveTo(X(p.x), Y(p.z)); mm.lineTo(X(story.marker[0]), Y(story.marker[1])); mm.stroke();
+    mm.setLineDash([]);
     mm.fillStyle = 'rgba(255,217,122,.45)';
     mm.beginPath(); mm.arc(X(story.marker[0]), Y(story.marker[1]), 8 + Math.sin(S.time * 4) * 2, 0, 7); mm.fill();
     dot(story.marker[0], story.marker[1], '#ffd97a', 5);
@@ -1468,6 +1659,7 @@ async function boot() {
     const r = await fetch(assetUrl('map/colliders.json'));
     if (r.ok) { const j = await r.json(); S.colliders = Array.isArray(j) ? j : j.colliders || []; }
   } catch { console.warn('[colliders] none — walking through buildings in this build'); }
+  rebuildSolidIndex();
 
   try {
     setProgress(10, 'Loading the island…');
@@ -1475,6 +1667,13 @@ async function boot() {
       if (e.total) setProgress(10 + (e.loaded / e.total) * 45, 'Loading the island…');
     }), false); // roads/ground/water receive shadows, they must not cast them
     scene.add(base);
+    // Shoreline: the base island mesh is one 24-vertex land polygon.
+    base.traverse((o) => {
+      if (o.name !== 'RL_procedural_1' || !o.geometry?.index) return;
+      const a = o.geometry.attributes.position, idx = o.geometry.index.array;
+      const pt = (i) => { const v = new THREE.Vector3(a.getX(i), a.getY(i), a.getZ(i)).applyMatrix4(o.matrixWorld); return [v.x, v.z]; };
+      for (let i = 0; i + 2 < idx.length; i += 3) S.landTris.push([pt(idx[i]), pt(idx[i + 1]), pt(idx[i + 2])]);
+    });
     // Spawn chunk(s) before first frame, the rest stream in during play.
     setProgress(60, 'Loading where Ryan is standing…');
     const nearChunks = man.chunks
@@ -1514,7 +1713,12 @@ async function boot() {
   }
 
   // Don't spawn inside a building if a point is slightly off.
-  const p = resolveCollisions(S.player.x, S.player.z, 0.38, S.colliders);
+  const p = resolveSolidAt(S.player.x, S.player.z, 0.38, { skipPeople: true });
+  if (!isLand(p.x, p.z, S.landTris)) { // shoreline: slide along it, never walk on sea
+    if (isLand(p.x, S.player.z, S.landTris)) p = { x: p.x, z: S.player.z };
+    else if (isLand(S.player.x, p.z, S.landTris)) p = { x: S.player.x, z: p.z };
+    else p = { x: S.player.x, z: S.player.z };
+  }
   S.player.x = p.x; S.player.z = p.z;
   ryan.group.position.set(p.x, groundHeight(p.x, p.z), p.z);
   ryan.group.rotation.y = S.player.heading;
@@ -1526,8 +1730,26 @@ async function boot() {
   window.__game.ready = true;
   if (S.failedIds.size) toast(`Warning: ${S.failedIds.size} map chunk(s) failed to load`, 5);
   if (S.autoDrive || params.get('spawn') === 'car') enterCar();
+  // Ambient life: pedestrians + traffic (src/ambient.js). Traffic clones
+  // Ryan's licence-safe car model with different paint.
+  try {
+    const template = carGroup.children[0];
+    ambient = createAmbient({ THREE, scene, S, character: characterModule,
+      cloneCar: (tint) => {
+        const g = new THREE.Group();
+        if (!template) { g.add(buildFallbackCar()); return g; }
+        const c = template.clone(true);
+        c.traverse((o) => { if (!o.isMesh) return; o.castShadow = false;
+          o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+          for (const m of (Array.isArray(o.material) ? o.material : [o.material]))
+            if (/car[_ ]?paint/i.test(m.name || '')) m.color.setHex(tint);
+        });
+        g.add(c); return g;
+      } });
+  } catch (e) { console.warn('[ambient] skipped', e); }
   story = createStory({ THREE, scene, S, params, character: characterModule,
-    enterCar, exitCar, toast, setDaylight, resetCamera: () => { camInit = false; chunkTimer = 0; } });
+    enterCar, exitCar, toast, setDaylight, resolveSolidAt,
+    ownCar: () => { if (S.mode !== 'car') S.car = ownVehicle; }, resetCamera: () => { camInit = false; chunkTimer = 0; } });
   window.__game.story = story;
   story.boot();
   chunkTimer = 0;
@@ -1538,8 +1760,36 @@ Object.assign(window.__game, {
   teleport(x, z) { S.player.x = x; S.player.z = z; if (S.mode === 'car') { S.car.x = x; S.car.z = z; } camInit = false; chunkTimer = 0; },
   enterCar: () => enterCar(), exitCar: () => exitCar(),
   setQuality(q) { if (QUALITY[q]) { S.quality = q; applyQuality(); chunkTimer = 0; } },
-  setDaylight,
+  setDaylight, scene, camera, renderer, resolveSolidAt, nearestVehicle,
+  ambient: () => ambient, ownVehicle: () => ownVehicle,
 });
+
+
+// Body motion from carStep: braking dive / power squat / corner roll /
+// suspension dip, plus terrain bumps sampled at the wheels. Works for
+// Ryan's car and for any city car he is driving (map groups keep their
+// own scale; only position/rotation are ours).
+function updateVehicleVisual(v, dt) {
+  const group = v.own ? carGroup : v.group;
+  if (!group) return;
+  if (S.activeVehicle !== v) {
+    const f = dampFactor(5, dt);
+    for (const k of ['pitch', 'roll', 'bodyY']) if (v[k]) v[k] += (0 - v[k]) * f;
+  }
+  const g = groundHeight(v.x, v.z);
+  const [fx, fz] = forward(v.heading);
+  const slopePitch = -Math.atan(slopeAlong(v.x, v.z, fx, fz)) * 0.85;
+  const slopeRoll = Math.atan(slopeAlong(v.x, v.z, -fz, fx)) * 0.85;
+  const ghF = groundHeight(v.x + fx * 1.45, v.z + fz * 1.45);
+  const ghB = groundHeight(v.x - fx * 1.45, v.z - fz * 1.45);
+  v._bumpY = (v._bumpY || 0) + (((ghF + ghB) / 2 - g) - (v._bumpY || 0)) * dampFactor(9, dt);
+  v._bumpP = (v._bumpP || 0) + (Math.atan2(ghB - ghF, 2.9) * 0.5 - (v._bumpP || 0)) * dampFactor(9, dt);
+  group.position.set(v.x, g + (v.baseY || 0) + v._bumpY + (v.bodyY || 0), v.z);
+  group.rotation.order = 'YXZ';
+  group.rotation.set((v.pitch || 0) + slopePitch + v._bumpP,
+    v.heading + (v.yawOffset || 0), (v.roll || 0) + slopeRoll);
+  for (const ch of group.children) ch.userData?.spinWheels?.(v.speed, v.steer || 0, dt);
+}
 
 // ---------- loop ----------
 let last = performance.now(), hudTimer = 0, frames = 0, fpsTimer = 0;
@@ -1548,39 +1798,26 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = clamp((now - last) / 1000, 0, 0.05); // background tab / hitch clamp
   last = now;
-  if (!S.ready || S.paused) { if (S.ready) renderer.render(scene, camera); return; }
+  if (!S.ready || S.paused) {
+    // One frame under the pause card, then stop: re-rendering the city at
+    // full rate while paused just cooks the phone.
+    if (S.ready && !frame._pausedDrawn) { renderer.render(scene, camera); frame._pausedDrawn = true; }
+    return;
+  }
+  frame._pausedDrawn = false;
   S.time += dt;
   if (story?.controlsLocked || story?.menuOpen) {
     S.player.speed = 0; footVel = { vx: 0, vz: 0 }; footAccel = 0;
-    ryan.group.position.set(S.player.x, groundHeight(S.player.x, S.player.z), S.player.z);
+    if (S.mode === 'car') S.car.speed = 0; // a scene must not hand back a moving car
+    ryan.group.position.set(S.player.x, S.sceneY ?? groundHeight(S.player.x, S.player.z), S.player.z);
     ryan.group.rotation.set(0, S.player.heading, 0);
     S.hurtT = Math.max(0, S.hurtT - dt / 0.42);
-    try { ryan.animate({ speed: 0, dt, hitT: 0, hurtT: S.hurtT, dodgeT: 0, time: S.time, pose: story.pose }); } catch {}
+    try { ryan.animate({ speed: 0, dt, hitT: 0, hurtT: S.hurtT, dodgeT: 0, time: S.time, pose: story.pose, talk: story.talkFor?.() }); } catch {}
   } else if (S.mode === 'car') updateCar(dt); else updateFoot(dt);
   story?.update(dt);
-  // Body motion from carStep: braking dive / power squat / corner roll /
-  // suspension dip. YXZ so pitch and roll apply in the car's own frame.
-  if (S.mode !== 'car') { // parked: let the suspension settle flat
-    const f = dampFactor(5, dt);
-    for (const k of ['pitch', 'roll', 'bodyY']) if (S.car[k]) S.car[k] += (0 - S.car[k]) * f;
-  }
-  const carGround = groundHeight(S.car.x, S.car.z);
-  const [gfx, gfz] = forward(S.car.heading);
-  const carSlopePitch = -Math.atan(slopeAlong(S.car.x, S.car.z, gfx, gfz)) * 0.85;
-  const carSlopeRoll = Math.atan(slopeAlong(S.car.x, S.car.z, -gfz, gfx)) * 0.85;
-  // Terrain bump (pass 7): wheels sample ahead/behind, body rides the mean
-  // and pitches over crests instead of the centre point teleporting.
-  const ghF = groundHeight(S.car.x + gfx * 1.45, S.car.z + gfz * 1.45);
-  const ghB = groundHeight(S.car.x - gfx * 1.45, S.car.z - gfz * 1.45);
-  bumpY += (((ghF + ghB) / 2 - carGround) - bumpY) * dampFactor(9, dt);
-  bumpPitch += (Math.atan2(ghB - ghF, 2.9) * 0.5 - bumpPitch) * dampFactor(9, dt);
-  carGroup.position.set(S.car.x, carGround + bumpY + (S.car.bodyY || 0), S.car.z);
-  carGroup.rotation.order = 'YXZ';
-  carGroup.rotation.set((S.car.pitch || 0) + carSlopePitch + bumpPitch, S.car.heading,
-    (S.car.roll || 0) + carSlopeRoll);
-  // Fallback car only: roll/steer its wheels. The real GLB has no separate
-  // wheel nodes, so this is a no-op for it.
-  for (const ch of carGroup.children) ch.userData?.spinWheels?.(S.car.speed, S.car.steer || 0, dt);
+  updateVehicleVisual(ownVehicle, dt);
+  if (S.activeVehicle && S.activeVehicle !== ownVehicle) updateVehicleVisual(S.activeVehicle, dt);
+  ambient?.update(dt, story);
   sky.material.uniforms.uTime.value = S.time;
   windTime.value = S.time;
   water.material.uniforms.uTime.value = S.time;
@@ -1602,7 +1839,8 @@ function frame(now) {
   if (hudTimer <= 0) {
     hudTimer = 0.12;
     updatePrompt(); drawMinimap();
-    $('stats').textContent = `${S.fps} fps · ${S.loaded.size}/${S.manifest?.chunks?.length ?? 0} chunks · ${S.quality}`;
+    if (params.get('debug')) $('stats').textContent = `${S.fps} fps · ${S.loaded.size}/${S.manifest?.chunks?.length ?? 0} chunks · ${S.quality}`;
+    else $('stats').classList.add('dev-only');
     Object.assign(window.__game, {
       ready: true, mode: S.mode, fps: S.fps,
       player: { x: S.player.x, z: S.player.z, heading: S.player.heading, speed: S.player.speed },
@@ -1610,7 +1848,10 @@ function frame(now) {
       renderInfo: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles },
     });
   }
-  renderer.render(scene, camera);
+  // QA only (?qaNoRender=1): run the real simulation/inputs headless
+  // without SwiftShader drawing the city every frame; screenshots pause
+  // and draw one real frame.
+  if (!params.get('qaNoRender')) renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
 boot();

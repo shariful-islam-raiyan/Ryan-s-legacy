@@ -335,3 +335,50 @@ scripts/JSON/REPORT, `tools/audio/*` scripts+REPORT, `tools/story/REPORT.md`
 Exclude: `dist/`, `node_modules/`, stale `android/app/src/main/assets/`
 (CI `cap sync` regenerates it). CI already runs test+build+cap sync+APK, so
 no workflow change is needed.
+
+---
+
+# Founder phone-playtest fixes (2026-12-14, local only, NOT pushed)
+
+Backup before changes:
+`~/workspace/goals/gta-style-pc-browser-story-mode-game/hidden_files/ryans-legacy-playtest-fixes/backup/`
+Screenshots/logs: same folder `qa/` (contact-final/contact-2/contact-talk/contact-3).
+
+- Conversations play themselves: walking/driving up auto-starts, no
+  tap-per-line and no skip button, lines timed to voice end + reading floor,
+  game-dt timed (pause-safe), letterbox + subtitles, closer 46-degree scene
+  camera. Free-roam phone calls do not lock controls (verified while driving).
+- Living conversation animation: per-line seeded gesture beats (open palms,
+  point, chest, chop, one-hand, rest), character styles, speech micro-nods,
+  weight/stance/foot shifts, listener nods/tilts/folded arms, eased joints.
+  Procedural stylised rig — not motion capture, not exact GTA 6.
+- House interior (`src/interior.js`): Ryan wakes in bed, sits, stands at the
+  window on the phone, leaves through a fade; night sleep in the same bed,
+  morning in the room, then outside. Verified in screenshots 01/02/03/21b/22.
+- Solid world: spatial hash of building boxes + chunk-derived trees/palms/
+  poles/props/instanced cars/cafe building, plus dynamic cars/people/traffic.
+  Car collision substepped. Shoreline from the base island polygon (no walking
+  or driving on sea). In-game tests: tree walk stopped 0.76 m from trunk centre,
+  car stopped before trunk, parked car blocked walking.
+- Other cars: all 48 named parked map cars (incl. 2 police) are genuinely
+  drivable; driven car detaches from its chunk so streaming cannot delete it.
+  Instanced scenery cars and moving traffic are solid but not drivable.
+- Ambient life: 6 pedestrians + 4 traffic cars on collider-clear routes,
+  culled, traffic brakes for Ryan, ambient clears staged scenes/fights/chase.
+- Also fixed: dev fps/chunk HUD hidden, prompt truncation, route line + house
+  pin on minimap, closer foot/car cameras, headlights only while driving,
+  paused game renders once, enemy body separation, NPC ground height,
+  Continue restaging missing cast, scene never hands back a moving car,
+  door/engine/heavy-hit SFX wired, sleep arms, tighter scene trigger radii.
+- QA: real-input headless playthrough (QA teleports between beats, accelerated
+  dialogue; real keys into triggers, driving own + RL_car11_819, both fights,
+  chase, sleep, ambush, end) — zero console/page/request errors. Separate
+  real-timing conversation, interior, collision, shoreline, phone-driving runs,
+  also zero errors. `npm test` 31/31, build passes, dist 100,907,889 bytes.
+  City render sample ~879-1,095 calls / 1.03-1.13M triangles (SwiftShader);
+  phone FPS of this build untested.
+- Remaining: stylised low-poly (not GTA 6), no lip-sync/facial animation,
+  traffic is two roads only, camera still footprint-based (carport roof /
+  dense canopy can cover frame), fences/low decor and some unnamed small
+  props not solid, no swimming/boats, house not free-roam enterable,
+  voice not listened to here, licences/icon badge unchanged.

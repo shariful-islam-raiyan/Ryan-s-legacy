@@ -328,3 +328,104 @@ export function forwardAxisOffset(axis) {
   if (a.includes('+x') || a.includes('x+') || a === 'x' || a.includes('posx')) return -Math.PI / 2;
   return 0; // +z / z / anything else
 }
+
+/**
+ * Spatial hash for static world colliders (building boxes + tree/prop
+ * circles). The island has thousands of trees; scanning them all every
+ * frame would cost more than the rest of the simulation on a phone.
+ * Boxes are inserted into every cell their footprint can touch, circles
+ * into their own cell (query radius covers the rest). Rebuilt only when a
+ * map chunk streams in or out, never per frame.
+ */
+export function buildColliderIndex(boxes = [], circles = [], cell = 16) {
+  const cells = new Map();
+  const key = (cx, cz) => cx * 4096 + cz;
+  const put = (cx, cz, kind, item) => {
+    const k = key(cx, cz);
+    let c = cells.get(k);
+    if (!c) { c = { boxes: [], circles: [] }; cells.set(k, c); }
+    c[kind].push(item);
+  };
+  for (const b of boxes) {
+    const reach = Math.hypot(b.w, b.d) / 2;
+    for (let cx = Math.floor((b.x - reach) / cell); cx <= Math.floor((b.x + reach) / cell); cx++)
+      for (let cz = Math.floor((b.z - reach) / cell); cz <= Math.floor((b.z + reach) / cell); cz++)
+        put(cx, cz, 'boxes', b);
+  }
+  for (const c of circles) put(Math.floor(c.x / cell), Math.floor(c.z / cell), 'circles', c);
+  return { cells, cell, boxCount: boxes.length, circleCount: circles.length };
+}
+
+/** Colliders that could touch a circle at (x, z) r. Fresh small arrays;
+ *  callers run this a handful of times per frame, not per collider. */
+export function queryColliders(index, x, z, r = 1) {
+  if (!index) return { boxes: [], circles: [] };
+  const { cells, cell } = index;
+  const boxes = [], circles = [], seen = new Set();
+  const pad = r + 1.2; // widest tree/prop circle radius we register
+  for (let cx = Math.floor((x - pad) / cell); cx <= Math.floor((x + pad) / cell); cx++)
+    for (let cz = Math.floor((z - pad) / cell); cz <= Math.floor((z + pad) / cell); cz++) {
+      const c = cells.get(cx * 4096 + cz);
+      if (!c) continue;
+      for (const b of c.boxes) if (!seen.has(b)) { seen.add(b); boxes.push(b); }
+      for (const o of c.circles) circles.push(o);
+    }
+  return { boxes, circles };
+}
+
+/** Circle vs static circles (tree trunks, poles, people): push out along
+ *  the centre line so the player slides around a trunk instead of sticking. */
+export function resolveCircles(px, pz, r, circles) {
+  let x = px, z = pz, hit = false, maxDepth = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const c of circles) {
+      const dx = x - c.x, dz = z - c.z, rr = r + c.r;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= rr * rr) continue;
+      const d = Math.sqrt(d2);
+      if (d < 1e-5) { x = c.x + rr; hit = true; maxDepth = Math.max(maxDepth, rr); continue; }
+      maxDepth = Math.max(maxDepth, rr - d);
+      x = c.x + (dx / d) * rr; z = c.z + (dz / d) * rr; hit = true;
+    }
+  }
+  return { x, z, hit, maxDepth };
+}
+
+/**
+ * One circle against everything solid: oriented boxes (buildings, cars)
+ * and circles (trunks, poles, people). Alternates so a trunk beside a wall
+ * settles instead of ping-ponging. This is THE collision entry point the
+ * game uses for Ryan, cars, enemies and the camera.
+ */
+export function resolveSolid(px, pz, r, boxes = [], circles = []) {
+  let x = px, z = pz, hit = false, maxDepth = 0;
+  for (let i = 0; i < 2; i++) {
+    const a = resolveCollisions(x, z, r, boxes);
+    const b = resolveCircles(a.x, a.z, r, circles);
+    x = b.x; z = b.z;
+    hit = hit || a.hit || b.hit;
+    maxDepth = Math.max(maxDepth, a.maxDepth, b.maxDepth);
+    if (!a.hit && !b.hit) break;
+  }
+  return { x, z, hit, maxDepth };
+}
+
+/** How long a dialogue line stays up with no voice to follow (muted, or a
+ *  missing file): comfortable reading speed, never a flash, never a slog. */
+export function lineSeconds(text) {
+  return clamp(0.9 + String(text || '').length / 15, 1.5, 7.5);
+}
+
+/** Point in any of the island's land triangles ([x,z] triples, read from
+ *  the base map mesh at load). The sea is not walkable or drivable. */
+export function isLand(x, z, tris) {
+  if (!tris?.length) return true;
+  for (const [a, b, c] of tris) {
+    const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+    if (!d) continue;
+    const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (z - c[1])) / d;
+    const v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (z - c[1])) / d;
+    if (u >= -0.001 && v >= -0.001 && u + v <= 1.001) return true;
+  }
+  return false;
+}

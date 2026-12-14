@@ -163,7 +163,7 @@ function makeCharacter(name, withBlob = true) {
     if (lastArgs) animate(lastArgs);
   });
 
-  let phase = 0, blend = 0, lastArgs = null;
+  let phase = 0, blend = 0, lastArgs = null, poseSmooth = null;
   const R = (n, x = 0, y = 0, z = 0) => rig[n]?.rotation.set(x, y, z);
 
   function reset() {
@@ -247,26 +247,128 @@ function makeCharacter(name, withBlob = true) {
     if (blend < .6) idle(time, 1 - blend);
   }
 
-  function applyPose(pose, time, hitT) {
+
+  // ---- Living conversation (founder 2026-12-14: hands, feet, whole body
+  // move while talking, like a real scene — not stiff statues). Procedural
+  // gesture beats: every ~1 s the speaker eases into a new hand/arm pose
+  // chosen by line seed + character style (open palms, point, chest, chop,
+  // one-hand explain, rest), holds it with micro-motion, nods on speech
+  // emphasis, shifts weight hip to hip and re-plants feet every few beats.
+  // Listeners nod, tilt, breathe and shift too. Honest ceiling: this is a
+  // code rig, stylised — not motion capture.
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 74.7) * 43758.5453; return v - Math.floor(v); };
+  const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const STYLE = { ryan: { amp: .72, both: .25, point: .12 }, mira: { amp: 1.05, both: .62, point: .08 },
+    police: { amp: .8, both: .4, point: .3 } };
+  const styleOf = () => STYLE[name] || { amp: 1.0, both: .38, point: .42 }; // gang: bigger, points
+  function gestureBeat(seed, beat, energy) {
+    const st = styleOf(), h = hash(seed, beat), h2 = hash(seed + 9, beat), h3 = hash(seed + 27, beat);
+    const a = st.amp * energy;
+    // Resting talk stance every beat starts from.
+    const g = { sLx: -.14, sLz: .16, eL: -.42, sRx: -.2, sRz: -.18, eR: -.55,
+      wL: 0, wR: 0, spineX: .05, spineY: 0, headY: 0, headZ: 0 };
+    if (h < st.point * energy) {            // point at the other person
+      g.sRx = -1.18 * a; g.eR = -.12; g.sRz = -.06; g.spineY = -.14; g.spineX = .1;
+      g.sLx = .12; g.eL = -.3;
+    } else if (h < st.point * energy + st.both) { // open palms, explaining
+      g.sLx = -.58 * a - h2 * .18; g.sRx = -.52 * a - h3 * .2;
+      g.sLz = .38 + h2 * .16; g.sRz = -.38 - h3 * .16;
+      g.eL = -.72 - h3 * .35; g.eR = -.78 - h2 * .35; g.wL = -.3; g.wR = -.3; g.spineX = .07;
+    } else if (h < .82) {                   // one-hand explain / chop
+      const right = h2 > .32;
+      if (right) { g.sRx = -.62 * a - h3 * .3; g.eR = -.55 - h2 * .7; g.sRz = -.24; g.wR = -.35 + h3 * .4; g.spineY = -.08; }
+      else { g.sLx = -.6 * a - h3 * .28; g.eL = -.6 - h2 * .65; g.sLz = .26; g.wL = -.3; g.spineY = .08; }
+    } else if (h < .92) {                   // hand to chest: "me / mine"
+      g.sRx = -.42; g.eR = -1.95; g.sRz = .1; g.spineX = .09; g.headZ = .06;
+    } else {                                // beat of rest, arms settle
+      g.sLx = -.04; g.sRx = -.06; g.eL = -.22; g.eR = -.26; g.spineX = .02;
+    }
+    g.headY = (h2 - .5) * .3;
+    g.headZ += (h3 - .5) * .12;
+    // Stance re-plants every three beats: weight leg, free knee, foot angle.
+    const sb = Math.floor(beat / 3), sh = hash(seed + 51, sb);
+    g.hipsX = (sh - .5) * .075; g.hipsZ = (hash(seed + 63, sb) - .5) * .05;
+    g.hipL = sh > .5 ? -.1 : .07; g.hipR = sh > .5 ? .08 : -.11;
+    g.kneeL = sh > .5 ? .2 : .06; g.kneeR = sh > .5 ? .05 : .22;
+    g.hipsY = -.012 - hash(seed + 71, sb) * .014;
+    return g;
+  }
+  function conversation(talk, time, speaking) {
+    const seed = talk?.seed ?? 3, energy = talk?.energy ?? .85;
+    const lt = talk?.lineT ?? time;
+    idle(time, .75); // breathing under everything
+    const beatLen = speaking ? 1.05 : 1.7;
+    const beat = Math.floor(lt / beatLen), frac = (lt - beat * beatLen) / beatLen;
+    const k = smooth(frac / .42); // ease in, then hold with micro-motion
+    const A = gestureBeat(seed, beat - 1, speaking ? energy : .32);
+    const B = gestureBeat(seed, beat, speaking ? energy : .32);
+    const g = {};
+    for (const key of Object.keys(B)) g[key] = A[key] + (B[key] - A[key]) * k;
+    if (!speaking) { // listeners shift and nod; they do not gesture at people
+      g.sLx = -.08; g.sRx = -.1; g.sLz = .17; g.sRz = -.17; g.eL = -.34; g.eR = -.38;
+      g.wL = 0; g.wR = 0; g.spineY *= .4;
+    }
+    // Speech micro-motion: hands and head ride the voice, irregularly.
+    const emph = speaking
+      ? (Math.sin(lt * 7.3 + seed) * .5 + Math.sin(lt * 11.7 + seed * 2) * .3 + Math.sin(lt * 3.1) * .45)
+      : 0;
+    rig.ShoulderL.rotation.set(g.sLx + emph * .035, 0, g.sLz);
+    rig.ShoulderR.rotation.set(g.sRx - emph * .04, 0, g.sRz);
+    rig.ElbowL.rotation.x = g.eL + emph * .06;
+    rig.ElbowR.rotation.x = g.eR - emph * .07;
+    if (rig.WristL) rig.WristL.rotation.x = g.wL + emph * .09;
+    if (rig.WristR) rig.WristR.rotation.x = g.wR - emph * .1;
+    rig.Spine.rotation.x += g.spineX + emph * .018;
+    rig.Spine.rotation.y += g.spineY;
+    rig.Hips.position.x += g.hipsX; rig.Hips.position.z += g.hipsZ; rig.Hips.position.y += g.hipsY;
+    rig.Hips.rotation.z += g.hipsX * .55; rig.Hips.rotation.y += g.spineY * .35;
+    rig.HipL.rotation.x = g.hipL; rig.HipR.rotation.x = g.hipR;
+    rig.HipL.rotation.z = .07; rig.HipR.rotation.z = -.07;
+    rig.KneeL.rotation.x = g.kneeL; rig.KneeR.rotation.x = g.kneeR;
+    rig.AnkleL.rotation.x = -g.hipL * .6 - g.kneeL * .3;
+    rig.AnkleR.rotation.x = -g.hipR * .6 - g.kneeR * .3;
+    // Occasional foot tap while making a point.
+    if (speaking && hash(seed + 83, beat) > .72)
+      rig.AnkleR.rotation.x += Math.max(0, Math.sin(lt * 9)) * .16;
+    if (speaking) {
+      rig.Head.rotation.x += .04 + emph * .055 + Math.sin(lt * 2.2 + seed) * .03; // nods on emphasis
+      rig.Head.rotation.y += g.headY * .7;
+      rig.Head.rotation.z += g.headZ;
+    } else {
+      // Listener: eyes on the speaker, nods when a point lands, small tilts.
+      const nod = hash(seed + 97, beat) > .42 ? Math.sin(Math.min(1, frac * 1.6) * Math.PI) * .13 : 0;
+      rig.Head.rotation.x += .03 + nod;
+      rig.Head.rotation.y *= .25; // stop idle looking around; face them
+      rig.Head.rotation.z += g.headZ * 1.4;
+      if (hash(seed + 103, beat) > .78) { // arms fold for a beat, then release
+        rig.ShoulderL.rotation.set(-.34, .5, .1); rig.ElbowL.rotation.x = -1.85;
+        rig.ShoulderR.rotation.set(-.3, -.5, -.1); rig.ElbowR.rotation.x = -1.8;
+      }
+    }
+  }
+
+  function applyPose(pose, time, hitT, talk) {
     const t = time;
     switch (pose) {
       case 'idle': idle(t); break;
-      case 'talk': {
-        idle(t, .6);
-        rig.Head.rotation.x += Math.sin(t * 2.6) * .07;
-        rig.Head.rotation.y = Math.sin(t * .9) * .12;
-        rig.ShoulderR.rotation.x = -.42 + Math.sin(t * 2.2) * .16;
-        rig.ElbowR.rotation.x = -.95 + Math.sin(t * 3.1) * .28;
-        rig.ShoulderL.rotation.x = -.18 + Math.sin(t * 1.7 + 2) * .10;
-        rig.ElbowL.rotation.x = -.55 + Math.sin(t * 2.4 + 1) * .18;
-        rig.Spine.rotation.x += .05;
-        break;
-      }
+      case 'talk': conversation(talk, t, true); break;
+      case 'listen': conversation(talk, t, false); break;
       case 'phone': {  // right hand to the ear, head tilted into it
         idle(t, .5);
         R('ShoulderR', -.18, 0, -.62); R('ElbowR', -2.42); R('WristR', -.2);
         rig.Head.rotation.z = -.13; rig.Head.rotation.x += .08;
         rig.ShoulderL.rotation.x = Math.sin(t * 1.3) * .07;
+        if (talk) { // free hand talks too, feet shift under the call
+          const lt = talk.lineT ?? t, beat = Math.floor(lt / 1.1);
+          const k = smooth(((lt - beat * 1.1) / 1.1) / .42);
+          const A = gestureBeat(talk.seed ?? 3, beat - 1, .8), B = gestureBeat(talk.seed ?? 3, beat, .8);
+          rig.ShoulderL.rotation.x = A.sLx + (B.sLx - A.sLx) * k;
+          rig.ElbowL.rotation.x = A.eL + (B.eL - A.eL) * k;
+          rig.Hips.position.x += A.hipsX + (B.hipsX - A.hipsX) * k;
+          rig.HipL.rotation.x = B.hipL; rig.HipR.rotation.x = B.hipR;
+          rig.KneeL.rotation.x = B.kneeL; rig.KneeR.rotation.x = B.kneeR;
+          rig.Head.rotation.x += Math.sin(lt * 6.1) * .035;
+        }
         break;
       }
       case 'smoke': {  // cigarette hand rises to the mouth, drops, head tips back on the exhale
@@ -328,10 +430,10 @@ function makeCharacter(name, withBlob = true) {
         rig.Root.rotation.x = -Math.PI / 2 + (sleep ? 0 : .04);   // on the back, head away from -Z
         rig.Root.position.y = .13;
         rig.Head.rotation.y = sleep ? .35 : .55;
-        rig.ShoulderL.rotation.set(sleep ? -.25 : .35, 0, sleep ? .28 : .72);
-        rig.ElbowL.rotation.x = sleep ? -.7 : -.25;
-        rig.ShoulderR.rotation.set(sleep ? -.1 : -.2, 0, sleep ? -.22 : -.58);
-        rig.ElbowR.rotation.x = sleep ? -.35 : -.55;
+        rig.ShoulderL.rotation.set(sleep ? .06 : .35, 0, sleep ? .2 : .72);
+        rig.ElbowL.rotation.x = sleep ? -.18 : -.25;
+        rig.ShoulderR.rotation.set(sleep ? .04 : -.2, 0, sleep ? -.18 : -.58);
+        rig.ElbowR.rotation.x = sleep ? -.28 : -.55;
         rig.HipL.rotation.z = .07; rig.KneeL.rotation.x = sleep ? .16 : .30;
         rig.HipR.rotation.z = -.05; rig.KneeR.rotation.x = sleep ? .08 : .10;
         if (sleep) rig.Spine.rotation.x = Math.sin(t * 1.1) * .022;  // slow breathing
@@ -344,11 +446,26 @@ function makeCharacter(name, withBlob = true) {
   function animate(args = {}) {
     lastArgs = args;
     const { speed = 0, dt = 0.016, hitT = 0, dodgeT = 0, hurtT = 0,
-      strikeT = 0, turn = 0, accel = 0, time = 0, pose } = args;
+      strikeT = 0, turn = 0, accel = 0, time = 0, pose, talk } = args;
     if (!rig.Hips) return;
     reset();
-    if (pose) { blend = 0; applyPose(pose, time, hitT); }
-    else locomotion(speed, dt, time, turn, accel);
+    if (pose) { blend = 0; applyPose(pose, time, hitT, talk);
+      // Conversation poses ease between lines instead of snapping: damp
+      // every joint toward this frame's target at ~9/s.
+      if (pose === 'talk' || pose === 'listen' || pose === 'idle' || pose === 'phone') {
+        const f = 1 - Math.exp(-9 * Math.min(dt || .016, .05));
+        poseSmooth = poseSmooth || {};
+        for (const n of NODES) { if (!rig[n]) continue;
+          const cur = { r: rig[n].rotation.toArray().slice(0, 3), p: rig[n].position.toArray() };
+          const prev = poseSmooth[n];
+          if (prev) {
+            rig[n].rotation.set(...cur.r.map((v, i) => prev.r[i] + (v - prev.r[i]) * f));
+            rig[n].position.set(...cur.p.map((v, i) => prev.p[i] + (v - prev.p[i]) * f));
+          }
+          poseSmooth[n] = { r: rig[n].rotation.toArray().slice(0, 3), p: rig[n].position.toArray() };
+        }
+      } else poseSmooth = null;
+    } else { poseSmooth = null; locomotion(speed, dt, time, turn, accel); }
 
     // story.js marks a struck enemy with hitT while his pose is 'fight';
     // that is a flinch, not a punch. Ryan throws with no fight pose.
